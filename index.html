@@ -3030,15 +3030,23 @@
       el.classList.add('active');
       setTimeout(() => el.classList.remove('active'), 160);
     }
+    let lastPunchAt = 0;
+    let lastJumpAt = 0;
     function triggerJump() {
-      if (activeVehicle || isSwimming || isDrowned || !actions.jump || (oneShotActive && currentName === 'jump')) return;
+      if (activeVehicle || isSwimming || isDrowned || (typeof mp !== 'undefined' && mp.passengerVehIdx >= 0)) return;
+      const nowMs = performance.now();
+      if (nowMs - lastJumpAt < 450) return;
+      lastJumpAt = nowMs;
       flashBtn(btnJump);
-      playAnim('jump', 0.16, 'once', 1.0);
+      if (actions.jump) playAnim('jump', 0.12, 'once', 1.0);
     }
     function triggerPunch() {
-      if (activeVehicle || isSwimming || isDrowned || (typeof mp !== 'undefined' && mp.passengerVehIdx >= 0) || !actions.punch || (oneShotActive && currentName === 'punch')) return;
+      if (activeVehicle || isSwimming || isDrowned || (typeof mp !== 'undefined' && mp.passengerVehIdx >= 0)) return;
+      const nowMs = performance.now();
+      if (nowMs - lastPunchAt < 380) return;
+      lastPunchAt = nowMs;
       flashBtn(btnPunch);
-      playAnim('punch', 0.16, 'once', 1.0);
+      if (actions.punch) playAnim('punch', 0.1, 'once', 1.15);
       if (typeof mp !== 'undefined' && mp.connected) {
         mp.checkPunchHit();
       }
@@ -4977,12 +4985,19 @@
       // Sync remote players, vehicles & passenger seat BEFORE camera update (zero shake on Android!)
       if (typeof mp !== 'undefined') mp.tick(dt);
       const camVeh = activeVehicle || ((typeof mp !== 'undefined' && mp.passengerVehIdx >= 0) ? vehicles[mp.passengerVehIdx] : null);
-      // Smooth orbit camera kept safely above sand & water
-      camTarget.set(
-        camVeh ? camVeh.group.position.x : player.position.x,
-        (camVeh ? camVeh.group.position.y : player.position.y) + (camVeh ? (camVeh.id === 'jeep' ? 1.1 : (camVeh.id === 'lambo' ? 0.85 : (camVeh.id === 'heli' ? 1.6 : 1.05))) : (isSwimming ? 0.96 : 1.25)),
-        camVeh ? camVeh.group.position.z : player.position.z
-      );
+      // Smooth orbit camera kept safely above sand & water (buffered target eliminates passenger shake!)
+      const rawTgtX = camVeh ? camVeh.group.position.x : player.position.x;
+      const rawTgtY = (camVeh ? camVeh.group.position.y : player.position.y) + (camVeh ? (camVeh.id === 'jeep' ? 1.1 : (camVeh.id === 'lambo' ? 0.85 : (camVeh.id === 'heli' ? 1.6 : 1.05))) : (isSwimming ? 0.96 : 1.25));
+      const rawTgtZ = camVeh ? camVeh.group.position.z : player.position.z;
+      const isPassCam = !activeVehicle && (typeof mp !== 'undefined' && mp.passengerVehIdx >= 0);
+      if (isPassCam && camTarget.lengthSq() > 0.01 && Math.hypot(rawTgtX - camTarget.x, rawTgtZ - camTarget.z) < 25) {
+        const kt = 1 - Math.exp(-dt * 12);
+        camTarget.x += (rawTgtX - camTarget.x) * kt;
+        camTarget.y += (rawTgtY - camTarget.y) * kt;
+        camTarget.z += (rawTgtZ - camTarget.z) * kt;
+      } else {
+        camTarget.set(rawTgtX, rawTgtY, rawTgtZ);
+      }
       const baseCamD = camVeh ? camVeh.camDist : camDist;
       const effDist = isDrowned ? baseCamD + Math.min(3.4, wastedElapsed * 0.9) : baseCamD;
       const effYaw = isDrowned ? camYaw + wastedElapsed * 0.14 : camYaw;
@@ -5004,7 +5019,7 @@
         }
         if (oxygen <= 0.1 && !activeVehicle) {
           health = Math.max(0, health - 14.0 * dt);
-        } else if (!isSwimming && health < 50.0) {
+        } else if (!isSwimming && health < 50.0 && (performance.now() - ((typeof mp !== 'undefined' && mp.lastDamageAt) || 0) > 8000)) {
           health = Math.min(50.0, health + 2.2 * dt);
         }
       }
@@ -6518,56 +6533,50 @@
         if (!this.connected) return;
         const k = 1 - Math.exp(-dt * 12);
 
-        // Sync ALL server-known vehicles with velocity dead-reckoning (eliminates 10 Hz lift surge/shake!)
-        const kv = 1 - Math.exp(-dt * 14);
+        // Pro jitter-buffered glide for remote vehicles (zero 4G/LTE packet bump or shake!)
+        const kvPos = 1 - Math.exp(-dt * 8.5);
+        const kvRot = 1 - Math.exp(-dt * 9.0);
         for (const [vid, rv] of this.remoteVehicles) {
           const v = vehicles[vid];
           if (!v || !v.loaded || v.vanished || v === activeVehicle) continue;
           const isDrivenByOther = Boolean(rv.d && rv.d !== this.myId);
-          // Track packet velocity when a new server transform arrives
-          if (rv._lastRx !== rv.x || rv._lastRy !== rv.y || rv._lastRz !== rv.z) {
-            const pNow = performance.now();
-            if (rv._lastAt > 0) {
-              const pdt = Math.max(0.05, Math.min(0.4, (pNow - rv._lastAt) / 1000));
-              const nvx = (rv.x - rv._lastRx) / pdt;
-              const nvy = (rv.y - rv._lastRy) / pdt;
-              const nvz = (rv.z - rv._lastRz) / pdt;
-              if (Math.hypot(nvx, nvz) < 65) {
-                rv._vx = (rv._vx || 0) * 0.35 + nvx * 0.65;
-                rv._vy = (rv._vy || 0) * 0.35 + nvy * 0.65;
-                rv._vz = (rv._vz || 0) * 0.35 + nvz * 0.65;
-              } else {
-                rv._vx = 0; rv._vy = 0; rv._vz = 0;
-              }
-            }
-            rv._lastRx = rv.x; rv._lastRy = rv.y; rv._lastRz = rv.z;
-            rv._lastAt = pNow;
-          }
-          const age = rv._lastAt > 0 ? Math.min(0.14, (performance.now() - rv._lastAt) / 1000) : 0;
-          const tx = (rv.x ?? v.group.position.x) + (isDrivenByOther ? (rv._vx || 0) * age : 0);
-          const ty = (rv.y ?? v.group.position.y) + (isDrivenByOther ? (rv._vy || 0) * age : 0);
-          const tz = (rv.z ?? v.group.position.z) + (isDrivenByOther ? (rv._vz || 0) * age : 0);
-          const dx = tx - v.group.position.x;
-          const dyPos = ty - v.group.position.y;
-          const dz = tz - v.group.position.z;
-          const dist2 = dx * dx + dz * dz;
-          if (!rv._snappedInit || dist2 > 144) {
+          const srvX = rv.x ?? v.group.position.x;
+          const srvY = rv.y ?? v.group.position.y;
+          const srvZ = rv.z ?? v.group.position.z;
+          const srvSpd = Number(rv.spd) || 0;
+          const jumpDist2 = (srvX - v.group.position.x) ** 2 + (srvZ - v.group.position.z) ** 2;
+          if (!rv._snappedInit || jumpDist2 > 144) {
             rv._snappedInit = true;
-            v.group.position.set(rv.x, rv.y, rv.z);
+            v.group.position.set(srvX, srvY, srvZ);
             v.group.rotation.set(rv.rx || 0, rv.ry || 0, rv.rz || 0);
-            rv._vx = 0; rv._vy = 0; rv._vz = 0;
-          } else if (isDrivenByOther || dist2 > 0.04 || Math.abs(dyPos) > 0.04) {
-            v.group.position.x += dx * kv;
-            v.group.position.y += dyPos * kv;
-            v.group.position.z += dz * kv;
+          } else if (isDrivenByOther) {
+            // 1. Glide forward smoothly at the car's REAL reported speed every render frame
+            const ry = rv.ry ?? v.group.rotation.y;
+            v.group.position.x += Math.sin(ry) * srvSpd * dt;
+            v.group.position.z += Math.cos(ry) * srvSpd * dt;
+            // 2. Gently correct any drift toward exact server position (never snaps/jerks!)
+            v.group.position.x += (srvX - v.group.position.x) * kvPos;
+            v.group.position.y += (srvY - v.group.position.y) * kvPos;
+            v.group.position.z += (srvZ - v.group.position.z) * kvPos;
+            // 3. Soft suspension-like rotation smoothing
+            let dy = ry - v.group.rotation.y;
+            while (dy > Math.PI) dy -= Math.PI * 2;
+            while (dy < -Math.PI) dy += Math.PI * 2;
+            v.group.rotation.y += dy * kvRot;
+            v.group.rotation.x += ((rv.rx ?? v.group.rotation.x) - v.group.rotation.x) * kvRot;
+            v.group.rotation.z += ((rv.rz ?? v.group.rotation.z) - v.group.rotation.z) * kvRot;
+          } else if (jumpDist2 > 0.04 || Math.abs(srvY - v.group.position.y) > 0.04) {
+            v.group.position.x += (srvX - v.group.position.x) * kvPos;
+            v.group.position.y += (srvY - v.group.position.y) * kvPos;
+            v.group.position.z += (srvZ - v.group.position.z) * kvPos;
             let dy = (rv.ry ?? v.group.rotation.y) - v.group.rotation.y;
             while (dy > Math.PI) dy -= Math.PI * 2;
             while (dy < -Math.PI) dy += Math.PI * 2;
-            v.group.rotation.y += dy * kv;
-            v.group.rotation.x += ((rv.rx ?? v.group.rotation.x) - v.group.rotation.x) * kv;
-            v.group.rotation.z += ((rv.rz ?? v.group.rotation.z) - v.group.rotation.z) * kv;
+            v.group.rotation.y += dy * kvRot;
+            v.group.rotation.x += ((rv.rx ?? v.group.rotation.x) - v.group.rotation.x) * kvRot;
+            v.group.rotation.z += ((rv.rz ?? v.group.rotation.z) - v.group.rotation.z) * kvRot;
           }
-          v.speed = rv.spd || 0;
+          v.speed = srvSpd;
           v.engineDead = Boolean(rv.dead);
           v.sunk = Boolean(rv.sunk);
           if (v.type === 'air') v.rotorRPM = rv.rpm || 0;
@@ -6688,17 +6697,30 @@
         }
       },
 
+      lastDamageAt: 0,
       applyLocalDamage(amt, src, nx = 0, nz = 0) {
         if (isDrowned) return;
+        this.lastDamageAt = performance.now();
         health = Math.max(0, health - amt);
         this.hitFlash = 0.72;
         if (!activeVehicle && this.passengerVehIdx < 0 && (nx || nz)) {
           vel.x += nx * (src === 'car' ? 9.5 : 4.0);
           vel.z += nz * (src === 'car' ? 9.5 : 4.0);
         }
+        const deadNow = health <= 0.1;
+        if (deadNow) health = 0;
+        // Push exact new HP to server IMMEDIATELY so attacker's HP bar drops with zero lag!
+        if (this.connected) {
+          this.send({
+            t: 'u', x: player.position.x, y: player.position.y, z: player.position.z,
+            vx: vel.x, vy: 0, vz: vel.z, yaw: player.rotation.y, r: HUMAN_RADIUS,
+            h: CHAR_SPECS[activeCharKey]?.height || 1.83, c: activeCharKey,
+            a: currentName || 'idle', v: activeVehicle ? activeVehicle.vehIdx : this.passengerVehIdx,
+            hp: Math.round(health), dead: deadNow ? 1 : 0,
+          });
+        }
         showToast(src === 'car' ? `Hit by vehicle (-${Math.round(amt)} HP)` : `Punched (-${Math.round(amt)} HP)`, 'red');
-        if (health <= 0.1) {
-          health = 0;
+        if (deadNow) {
           triggerWasted(src === 'car' ? 'Run over' : 'Knocked out');
         }
       },
@@ -6706,19 +6728,28 @@
       checkPunchHit() {
         const fx = Math.sin(player.rotation.y);
         const fz = Math.cos(player.rotation.y);
+        let bestId = null, bestP = null, bestD = 999, bestDx = 0, bestDz = 0;
         for (const [id, p] of this.remotePlayers) {
           if (p.v >= 0 || p.dead) continue;
-          const dx = p.x - player.position.x;
-          const dz = p.z - player.position.z;
-          const d = Math.hypot(dx, dz);
-          if (d <= 2.35 && Math.abs(p.y - player.position.y) < 1.6) {
+          const dxI = p.x - player.position.x, dzI = p.z - player.position.z;
+          const dI = Math.hypot(dxI, dzI);
+          const dxT = (p.tx ?? p.x) - player.position.x, dzT = (p.tz ?? p.z) - player.position.z;
+          const dT = Math.hypot(dxT, dzT);
+          const d = Math.min(dI, dT);
+          const dx = dT < dI ? dxT : dxI;
+          const dz = dT < dI ? dzT : dzI;
+          if (d <= 2.65 && Math.abs(p.y - player.position.y) < 1.8) {
             const dot = (dx * fx + dz * fz) / (d || 1);
-            if (dot > 0.15) {
-              this.send({ t: 'ev', k: 'dmg', d: { to: id, amt: 20, src: 'punch', nx: dx / (d || 1), nz: dz / (d || 1) } });
-              showToast('Hit! -20 HP', 'gold');
-              break;
+            if (dot > -0.15 && d < bestD) {
+              bestD = d; bestId = id; bestP = p; bestDx = dx; bestDz = dz;
             }
           }
+        }
+        if (bestId && bestP) {
+          const len = bestD || 1;
+          this.send({ t: 'ev', k: 'dmg', d: { to: bestId, amt: 20, src: 'punch', nx: bestDx / len, nz: bestDz / len } });
+          const estHp = Math.max(0, Math.round((bestP.hp ?? 100) - 20));
+          showToast(estHp <= 0 ? 'KO! Wasted!' : `Hit! -20 HP (${estHp} left)`, 'gold');
         }
       },
 
