@@ -2497,8 +2497,20 @@
       canvas.classList.add('wasted-fx');
       drownOverlay.classList.remove('slam', 'can-respawn');
       drownOverlay.classList.add('visible');
-      // Play iconic GTA V wasted.mp3 + Mixamo death fall animation immediately on impact
-      if (!activeVehicle && actions.death) playAnim('death', 0.14, 'once', 1.0);
+      // ANY form of death: if seated in vehicle/lift, step out visibly so death-fall plays cleanly as the final animation
+      if (activeVehicle) { try { exitVehicle(false); } catch (_) {} }
+      if (typeof mp !== 'undefined' && mp.passengerVehIdx >= 0) { try { exitVehicle(false); } catch (_) {} }
+      player.visible = true;
+      health = 0;
+      if (actions.death) playAnim('death', 0.12, 'once', 1.0);
+      if (typeof mp !== 'undefined' && mp.connected) {
+        mp.send({
+          t: 'u', x: player.position.x, y: player.position.y, z: player.position.z,
+          vx: 0, vy: 0, vz: 0, yaw: player.rotation.y, r: HUMAN_RADIUS,
+          h: CHAR_SPECS[activeCharKey]?.height || 1.83, c: activeCharKey,
+          a: 'death', v: -1, hp: 0, dead: 1,
+        });
+      }
       playOneShot('wasted', 0.96, 1.0);
       // Sync red WASTED banner slam to exact wasted.mp3 hit peak @ 2.34s!
       wastedTimer1 = setTimeout(() => {
@@ -2653,6 +2665,7 @@
     const BLEND_OUT = 0.20;
 
     function playAnim(name, fade = 0.18, mode = 'loop', timeScale = 1) {
+      if (isDrowned && name !== 'death') return false;
       const next = actions[name];
       if (!next) return false;
       if (mode === 'loop' && currentName === name && !oneShotActive) {
@@ -3093,6 +3106,7 @@
       jeepStart:    MODEL_DIR + 'jeep_start.mp3',
       lamboStart:   MODEL_DIR + 'lambo_start.mp3',
       wasted:      MODEL_DIR + 'wasted.mp3',
+      punchHit:    MODEL_DIR + 'punch_hit.mp3',
     };
 
     const soundBtn = document.getElementById('soundBtn');
@@ -3364,10 +3378,11 @@
       const waveTarget = THREE.MathUtils.clamp((0.36 * shoreProx + waveStormBoost) * waveDuck, 0.04, 0.48);
       setLoopTarget('waves', waveTarget, 1.0, 0.22);
 
-      // 2. Footsteps — real-life balance: soft absorbed sand crunch vs. untouched water wading
-      const inWater = waterDepth >= 0.08;
+      // 2. Footsteps — NEVER play while driving or riding as a passenger in a lift!
+      const inAnyVeh = Boolean(activeVehicle) || (typeof mp !== 'undefined' && mp.passengerVehIdx >= 0);
+      const inWater = !inAnyVeh && waterDepth >= 0.08;
       const grounded = !oneShotActive;
-      const moving = mag > 0.12 && grounded;
+      const moving = !inAnyVeh && mag > 0.12 && grounded;
 
       let sandWalkGain = 0, sandRunGain = 0, waterWalkGain = 0;
       if (moving) {
@@ -3447,7 +3462,7 @@
       }
 
       // 3. Water entry splash when stepping into deeper surf at speed
-      if (audioSys.lastWaterDepth < 0.12 && waterDepth >= 0.12 && mag > 0.25 && grounded && audioSys.splashCooldown <= 0) {
+      if (!inAnyVeh && audioSys.lastWaterDepth < 0.12 && waterDepth >= 0.12 && mag > 0.25 && grounded && audioSys.splashCooldown <= 0) {
         playOneShot('waterSplash', THREE.MathUtils.clamp(0.50 + 0.35 * mag, 0.45, 0.85), isSprinting ? 1.06 : 0.94);
         audioSys.splashCooldown = 0.65;
       }
@@ -6781,6 +6796,7 @@
             hp: Math.round(health), dead: deadNow ? 1 : 0,
           });
         }
+        if (src === 'punch') playOneShot('punchHit', 0.92, 0.95 + Math.random() * 0.1);
         showToast(src === 'car' ? `Hit by vehicle (-${Math.round(amt)} HP)` : `Punched (-${Math.round(amt)} HP)`, 'red');
         if (deadNow) {
           triggerWasted(src === 'car' ? 'Run over' : 'Knocked out');
@@ -6809,6 +6825,8 @@
         }
         if (bestId && bestP) {
           const len = bestD || 1;
+          // Sync punch impact SFX strictly to fist-contact frame (~120ms) — ONLY plays when hit connects!
+          setTimeout(() => { playOneShot('punchHit', 0.94, 0.94 + Math.random() * 0.14); }, 120);
           this.send({ t: 'ev', k: 'dmg', d: { to: bestId, amt: 20, src: 'punch', nx: bestDx / len, nz: bestDz / len } });
           const estHp = Math.max(0, Math.round((bestP.hp ?? 100) - 20));
           showToast(estHp <= 0 ? 'KO! Wasted!' : `Hit! -20 HP (${estHp} left)`, 'gold');
