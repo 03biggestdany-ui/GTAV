@@ -4016,7 +4016,7 @@
       let rx = px, rz = pz;
       let hitNX = 0, hitNZ = 0, hadHit = false;
       for (const v of vehicles) {
-        if (!v.loaded || v === activeVehicle || v === ignoreVeh) continue;
+        if (!v.loaded || v.vanished || v === activeVehicle || v === ignoreVeh) continue;
         const vx = v.group.position.x;
         const vz = v.group.position.z;
         const maxR = Math.hypot(v.halfW, v.halfL) + radius;
@@ -6068,7 +6068,13 @@
     }
 
     function ensureRemoteVisual(p) {
-      if (remoteMeshes.has(p.id)) return remoteMeshes.get(p.id);
+      const wantKeyPre = CHAR_SPECS[p.c] ? p.c : 'franklin';
+      if (remoteMeshes.has(p.id)) {
+        const existing = remoteMeshes.get(p.id);
+        if (existing.charKey === wantKeyPre || existing.loading) return existing;
+        // Character mismatch detected -> rebuild visual to match EXACT chosen character!
+        removeRemoteVisual(p.id);
+      }
       const group = new THREE.Group();
       const colorMap = { franklin: 0x22c55e, trevor: 0xf97316, michael: 0x38bdf8 };
       const placeholder = createRemotePlaceholder(colorMap[p.c] || 0x38bdf8);
@@ -6265,6 +6271,7 @@
           const u = new URL(normalized);
           if (room.trim()) u.searchParams.set('room', room.trim());
           if (create) u.searchParams.set('create', '1');
+          if (selectedMpChar && CHAR_SPECS[selectedMpChar]) u.searchParams.set('char', selectedMpChar);
           const nm = (mpNameInput ? mpNameInput.value : '').trim();
           if (nm) {
             u.searchParams.set('name', nm);
@@ -6544,7 +6551,8 @@
           const dyPos = ty - v.group.position.y;
           const dz = tz - v.group.position.z;
           const dist2 = dx * dx + dz * dz;
-          if (dist2 > 144) {
+          if (!rv._snappedInit || dist2 > 144) {
+            rv._snappedInit = true;
             v.group.position.set(rv.x, rv.y, rv.z);
             v.group.rotation.set(rv.rx || 0, rv.ry || 0, rv.rz || 0);
             rv._vx = 0; rv._vy = 0; rv._vz = 0;
@@ -6606,7 +6614,10 @@
           while (dy < -Math.PI) dy += Math.PI * 2;
           p.yaw += dy * k;
 
-          const vis = remoteMeshes.get(id);
+          let vis = remoteMeshes.get(id);
+          if (!vis || (p.c && CHAR_SPECS[p.c] && vis.charKey !== p.c && !vis.loading)) {
+            vis = ensureRemoteVisual({ id, ...p });
+          }
           if (!vis) continue;
           const rvMesh = (p.v >= 0) ? vehicles[p.v] : null;
           const hiddenInCar = Boolean(rvMesh && rvMesh.hideDriver);
