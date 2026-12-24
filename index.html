@@ -1279,6 +1279,434 @@
     }
     #idleWarnBanner.visible { display: block; }
 
+
+    /* === GTA V/VI PRO UI OVERHAUL === */
+    :root {
+      --ctrl-opacity: 0.90;
+      --ctrl-scale: 1.0;
+      --joy-scale: 1.0;
+      --mm-scale: 1.0;
+      --mm-idle-opacity: 0.72;
+    }
+
+    /* Landscape-only lock screen on portrait phones */
+    #rotateOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: radial-gradient(circle at 50% 35%, #5b2166 0%, #14081c 75%);
+      color: #fff;
+      text-align: center;
+      padding: 28px;
+    }
+    @media (max-width: 900px) and (orientation: portrait) {
+      #rotateOverlay { display: flex !important; }
+    }
+    #rotateOverlay svg {
+      width: 68px; height: 68px;
+      animation: rotPhone 1.9s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(244, 114, 182, 0.65));
+    }
+    @keyframes rotPhone {
+      0%, 20% { transform: rotate(0deg); }
+      55%, 80% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+    #rotateOverlay h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    #rotateOverlay p {
+      margin: 0;
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+      max-width: 280px;
+    }
+
+    /* Rounded profile avatar button (#charBtn) */
+    #charBtn.char-btn {
+      padding: 0 !important;
+      overflow: hidden;
+      width: 44px; height: 44px;
+      border-radius: 999px !important;
+      border: 2.5px solid #22c55e !important;
+      background: rgba(12, 16, 22, 0.85) !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255,255,255,0.2) inset !important;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #charBtn img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: top center;
+      display: block; pointer-events: none;
+    }
+    #charBtn.char-trevor { border-color: #f97316 !important; }
+    #charBtn.char-michael { border-color: #38bdf8 !important; }
+    #charBtn.char-franklin { border-color: #22c55e !important; }
+
+    /* Character wheel portraits */
+    .cw-slice img.cw-avatar {
+      width: 68px; height: 68px;
+      object-fit: cover; object-position: top center;
+      border-radius: 50%;
+      margin-bottom: 4px;
+      background: rgba(0,0,0,0.25);
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+    }
+
+    /* Top-right Pause Menu Button (SVG hamburger) */
+    #pauseBtn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 32;
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(12, 16, 22, 0.72);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.38);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    #pauseBtn:active { transform: scale(0.92); background: rgba(255,255,255,0.2); }
+    #soundBtn { right: 58px !important; display: flex; align-items: center; justify-content: center; }
+    #raceBtn { display: inline-flex; align-items: center; gap: 6px; }
+    #mpBtn { right: 104px !important; }
+
+    /* Pro Translucent Arcade Controls (reference style: floating knob + sleek ringed buttons) */
+    #joyZone {
+      opacity: var(--ctrl-opacity);
+      transform: scale(var(--joy-scale));
+      transform-origin: bottom left;
+      transition: opacity 0.2s ease;
+    }
+    #joyRing {
+      background: rgba(10, 14, 18, 0.36) !important;
+      border: 1.5px solid rgba(255,255,255,0.22) !important;
+      box-shadow: none !important;
+    }
+    #joyKnob {
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e2e8f0 68%, #94a3b8 100%) !important;
+      border: 2px solid rgba(255,255,255,0.92) !important;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45) !important;
+    }
+    #actions {
+      opacity: var(--ctrl-opacity);
+      transform: scale(var(--ctrl-scale));
+      transform-origin: bottom right;
+      transition: opacity 0.2s ease;
+    }
+    .actBtn {
+      background: rgba(12, 16, 20, 0.62) !important;
+      color: #f8fafc !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.06em !important;
+      text-transform: uppercase !important;
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.32), 0 6px 18px rgba(0,0,0,0.45) !important;
+      border: 2.5px solid rgba(255,255,255,0.75) !important;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1px;
+    }
+    .actBtn.run { border-color: #22c55e !important; }
+    .actBtn.jump { border-color: #38bdf8 !important; }
+    .actBtn.punch { border-color: #f59e0b !important; }
+    .actBtn.active, .actBtn:active { transform: scale(0.92) !important; filter: brightness(1.22); }
+    .actBtn svg { width: 18px; height: 18px; }
+    body.hide-ctrl-labels .actBtn .sub { display: none !important; }
+
+    /* GTA V Rectangular Minimap with Idle Opacity */
+    #minimapWrap {
+      transform: scale(var(--mm-scale));
+      transform-origin: bottom left;
+      opacity: var(--mm-idle-opacity);
+      transition: opacity 0.28s ease;
+      border-radius: 6px !important;
+      border: 2px solid rgba(15, 23, 32, 0.92) !important;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.55) !important;
+    }
+    #minimapWrap.mm-active { opacity: 1.0 !important; }
+
+    /* GTA VI-Style Vice Magenta/Violet Pause & Settings Panel */
+    #pauseOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 82% 88%, rgba(255, 119, 178, 0.35), transparent 45%),
+        linear-gradient(135deg, rgba(46, 22, 74, 0.96) 0%, rgba(124, 52, 134, 0.95) 55%, rgba(182, 82, 152, 0.94) 100%);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 16px 24px 14px;
+      overflow: hidden;
+    }
+    #pauseOverlay.visible { display: flex; }
+    .gta-palms {
+      position: absolute;
+      right: 4%;
+      bottom: 34px;
+      width: 280px;
+      opacity: 0.22;
+      pointer-events: none;
+    }
+    .gta-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.22);
+      padding-bottom: 10px;
+    }
+    .gta-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .gta-heading {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .gta-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .gta-tab {
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.84);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .gta-tab.active {
+      background: #ffffff;
+      color: #2e1042;
+      border-color: #ffffff;
+    }
+    .gta-body {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 24px;
+      min-height: 0;
+      padding: 12px 0;
+      overflow: hidden;
+    }
+    @media (max-width: 680px) {
+      .gta-body { grid-template-columns: 1fr; }
+      .gta-desc-pane { display: none; }
+    }
+    .gta-list {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .gta-sec-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.72);
+      margin: 8px 0 3px;
+    }
+    .gta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 36px;
+      padding: 6px 12px;
+      background: rgba(15, 8, 28, 0.28);
+      border-bottom: 1px solid rgba(255,255,255,0.16);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .gta-row:hover, .gta-row.focused {
+      background: linear-gradient(90deg, #ffffff 0%, rgba(255,255,255,0.88) 70%, rgba(255,255,255,0.18) 100%);
+      color: #261036;
+    }
+    .gta-row input[type="range"] {
+      width: 130px;
+      accent-color: #f472b6;
+      cursor: pointer;
+    }
+    .gta-row-val {
+      min-width: 44px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .gta-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .gta-step-btn {
+      width: 24px; height: 24px;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font-weight: 900;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .gta-toggle {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      background: rgba(0,0,0,0.2);
+      color: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .gta-toggle.on {
+      background: #ec4899;
+      border-color: #fbcfe8;
+      color: #fff;
+    }
+    .gta-desc-pane {
+      border-left: 1px solid rgba(255,255,255,0.22);
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gta-desc-title {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .gta-desc-text {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: rgba(255,255,255,0.88);
+    }
+    .gta-save-card {
+      background: rgba(15, 8, 28, 0.42);
+      border: 1px solid rgba(255,255,255,0.24);
+      padding: 10px 12px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .gta-save-meta { font-size: 12px; line-height: 1.35; }
+    .gta-save-meta strong { display: block; font-size: 13px; }
+    .gta-save-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .gta-sbtn {
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      cursor: pointer;
+    }
+    .gta-sbtn.primary { background: #22c55e; border-color: #86efac; color: #052e16; }
+    .gta-sbtn.warn { background: #f59e0b; border-color: #fde68a; color: #451a03; }
+    .gta-sbtn.danger { background: rgba(220,38,38,0.7); border-color: #fca5a5; }
+    .gta-footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      border-top: 1px solid rgba(255,255,255,0.22);
+      padding-top: 10px;
+    }
+    .gta-foot-btn {
+      padding: 7px 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.5);
+      background: rgba(15, 8, 28, 0.4);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .gta-foot-btn.resume { background: #fff; color: #2e1042; border-color: #fff; }
+
+    /* Online Server Connecting Loading Screen */
+    #mpConnectOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: radial-gradient(circle at 50% 40%, #4c1d6b 0%, #0f0719 75%);
+      color: #fff;
+      text-align: center;
+      padding: 24px;
+    }
+    #mpConnectOverlay.visible { display: flex; }
+    .mpc-spinner {
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.16);
+      border-top-color: #f472b6;
+      border-right-color: #38bdf8;
+      animation: mpcSpin 0.85s linear infinite;
+    }
+    @keyframes mpcSpin { to { transform: rotate(360deg); } }
+    .mpc-title { font-size: 20px; font-weight: 900; letter-spacing: 0.09em; text-transform: uppercase; }
+    .mpc-sub { font-size: 13px; color: rgba(255,255,255,0.78); }
+    .mpc-bar {
+      width: min(320px, 80vw); height: 6px;
+      background: rgba(255,255,255,0.14); border-radius: 999px; overflow: hidden;
+    }
+    .mpc-bar i {
+      display: block; height: 100%; width: 42%;
+      background: linear-gradient(90deg, #38bdf8, #f472b6);
+      animation: mpcSlide 1.4s ease-in-out infinite;
+    }
+    @keyframes mpcSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+    .mpc-tip { font-size: 11.5px; color: rgba(255,255,255,0.62); max-width: 340px; }
+
   </style>
 
   <script type="importmap">
@@ -1313,8 +1741,9 @@
     <span class="status-sep">&bull;</span>
     <span id="st-tide">--</span>
   </div>
-  <button id="charBtn" class="char-btn" type="button" aria-label="Swap Character" title="Swap Character (C)">F</button>
-  <button id="soundBtn" class="sound-btn" type="button" aria-label="Toggle Sound">🔇</button>
+  <button id="charBtn" class="char-btn char-franklin" type="button" aria-label="Switch Character" title="Switch Character (C)"><img id="charBtnImg" src="franklin_avatar.png" alt="F" onerror="this.style.display='none';this.parentNode.textContent='F';" /></button>
+  <button id="pauseBtn" type="button" aria-label="Pause Menu" title="Pause & Settings (Esc)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button id="soundBtn" class="sound-btn" type="button" aria-label="Toggle Sound"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg></button>
   <!-- Coastal Minimap (GTA V/VI Style) -->
   <div id="minimapWrap" aria-label="Coastal Minimap">
     <canvas id="minimap" width="276" height="204"></canvas>
@@ -1329,7 +1758,7 @@
   </div>
 
   <!-- Race Start/End Button & Picker -->
-  <button id="raceBtn" class="race-btn" type="button">🏁 Race</button>
+  <button id="raceBtn" class="race-btn" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>Race</button>
 
   <!-- Active Race HUD -->
   <div id="raceHud">
@@ -1350,13 +1779,16 @@
   <div id="charWheelOverlay" role="dialog" aria-label="Character Switch Wheel">
     <div class="cw-wrap">
       <button id="cwFranklin" class="cw-slice" data-char="franklin" type="button">
-        <strong>F</strong><span>Franklin</span><small>+Grip &amp; Speed</small>
+        <img class="cw-avatar" src="franklin_avatar.png" alt="Franklin" onerror="this.style.display='none'" />
+        <span>Franklin</span><small>+Grip &amp; Speed</small>
       </button>
       <button id="cwMichael" class="cw-slice" data-char="michael" type="button">
-        <strong>M</strong><span>Michael</span><small>+Underwater O₂</small>
+        <img class="cw-avatar" src="michael_avatar.png" alt="Michael" onerror="this.style.display='none'" />
+        <span>Michael</span><small>+Underwater O₂</small>
       </button>
       <button id="cwTrevor" class="cw-slice" data-char="trevor" type="button">
-        <strong>T</strong><span>Trevor</span><small>+Push &amp; Dry</small>
+        <img class="cw-avatar" src="trevor_avatar.png" alt="Trevor" onerror="this.style.display='none'" />
+        <span>Trevor</span><small>+Push &amp; Dry</small>
       </button>
       <div id="cwLocked" class="cw-slice">
         <strong>?</strong><span>Locked</span><small>Slot 4</small>
@@ -1489,6 +1921,59 @@
     <div class="rp-btns">
       <button id="pvpYesBtn" class="rp-btn yes" type="button">Accept</button>
       <button id="pvpNoBtn" class="rp-btn no" type="button">Decline</button>
+    </div>
+  </div>
+
+
+  <!-- Landscape Orientation Lock Screen -->
+  <div id="rotateOverlay" role="dialog" aria-label="Rotate Device">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="2" width="12" height="20" rx="2" ry="2"/>
+      <line x1="12" y1="18" x2="12.01" y2="18"/>
+    </svg>
+    <h2>Rotate to Landscape</h2>
+    <p>Coastal World is designed for horizontal gameplay. Turn your phone sideways to play.</p>
+  </div>
+
+  <!-- Online Server Connecting Loading Screen -->
+  <div id="mpConnectOverlay" role="dialog" aria-label="Connecting to Online Room">
+    <div class="mpc-spinner"></div>
+    <div id="mpcTitle" class="mpc-title">Connecting Online</div>
+    <div id="mpcSub" class="mpc-sub">Joining server &amp; syncing world…</div>
+    <div class="mpc-bar"><i></i></div>
+    <div id="mpcTip" class="mpc-tip">Tip: Tap any player's name to challenge them to a $200 coastal race.</div>
+    <button id="mpcCancelBtn" class="gta-foot-btn" type="button">Cancel</button>
+  </div>
+
+  <!-- GTA VI-Style Pause & Full Settings Panel -->
+  <div id="pauseOverlay" role="dialog" aria-label="Pause and Settings">
+    <svg class="gta-palms" viewBox="0 0 260 220" fill="#20092d">
+      <path d="M90 220 C95 160 98 115 92 75 C80 78 60 88 45 102 C55 82 70 68 88 64 C70 55 50 56 35 66 C52 48 75 44 92 52 C88 32 76 18 60 12 C80 12 96 24 102 44 C112 24 128 16 146 18 C128 24 116 38 110 56 C130 48 152 52 168 68 C148 60 128 62 112 72 C128 84 140 100 144 120 C130 102 116 88 104 80 C106 125 106 170 112 220 Z"/>
+      <path d="M195 220 C198 175 200 140 196 112 C185 114 170 122 158 134 C166 118 178 108 192 104 C178 96 164 98 152 106 C166 92 182 90 196 96 C192 80 184 70 172 64 C188 64 200 74 204 90 C212 76 224 68 238 70 C224 76 214 86 210 100 C226 94 242 96 254 110 C240 104 224 106 212 114 C224 124 234 136 238 152 C226 138 216 126 206 120 C208 154 208 188 212 220 Z"/>
+    </svg>
+    <div class="gta-top">
+      <div class="gta-heading-row">
+        <div class="gta-heading">Settings</div>
+        <div id="pauseModeTag" style="font-size:11px;font-weight:800;letter-spacing:0.1em;opacity:0.85;">FREE MODE</div>
+      </div>
+      <div class="gta-tabs">
+        <button class="gta-tab active" data-gtab="display" type="button">Display</button>
+        <button class="gta-tab" data-gtab="audio" type="button">Audio</button>
+        <button class="gta-tab" data-gtab="controls" type="button">Controls</button>
+        <button class="gta-tab" data-gtab="onscreen" type="button">Onscreen</button>
+        <button class="gta-tab" data-gtab="saves" type="button">Saves (3)</button>
+      </div>
+    </div>
+    <div class="gta-body">
+      <div id="gtaList" class="gta-list"></div>
+      <div class="gta-desc-pane">
+        <div id="gtaDescTitle" class="gta-desc-title">Graphics Quality</div>
+        <div id="gtaDescText" class="gta-desc-text">Defaults automatically to your device specs. Customize display, audio, controls, onscreen layout, or save up to 3 Free Mode states.</div>
+      </div>
+    </div>
+    <div class="gta-footer">
+      <button id="gtaResetBtn" class="gta-foot-btn" type="button">Reset Defaults</button>
+      <button id="gtaResumeBtn" class="gta-foot-btn resume" type="button">Resume</button>
     </div>
   </div>
 
@@ -2838,6 +3323,15 @@
       }
       if (currentAction) currentAction.stop();
       activeCharKey = charKey;
+      if (typeof charBtn !== 'undefined' && charBtn) {
+        charBtn.classList.remove('char-franklin', 'char-trevor', 'char-michael');
+        charBtn.classList.add('char-' + charKey);
+        const cbImg = document.getElementById('charBtnImg');
+        if (cbImg) {
+          cbImg.src = charKey + '_avatar.png';
+          cbImg.style.display = 'block';
+        }
+      }
       mixer = slot.mixer;
       actions = slot.actions;
       currentAction = null;
@@ -3128,16 +3622,18 @@
 
     function updateSoundIcon() {
       if (!soundBtn) return;
+      const svgMute = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+      const svgOn   = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
       if (audioSys.muted) {
-        soundBtn.textContent = '🔇';
+        soundBtn.innerHTML = svgMute;
         soundBtn.classList.remove('active');
         soundBtn.classList.add('muted');
       } else if (audioSys.ready || audioSys.useFallback) {
-        soundBtn.textContent = '🔊';
+        soundBtn.innerHTML = svgOn;
         soundBtn.classList.add('active');
         soundBtn.classList.remove('muted');
       } else {
-        soundBtn.textContent = '🔈';
+        soundBtn.innerHTML = svgOn;
         soundBtn.classList.remove('muted');
       }
     }
@@ -6227,6 +6723,7 @@
         pendingRideReq = null;
         pendingPvpReq = null;
         this.pvpRace = { active: false, oppId: null, oppName: '', stake: 200, x: 0, z: 0, radius: 7.5 };
+        document.getElementById('mpConnectOverlay')?.classList.remove('visible');
         if (ridePrompt) ridePrompt.classList.remove('visible');
         document.getElementById('idleWarnBanner')?.classList.remove('visible');
         document.getElementById('pvpRacePrompt')?.classList.remove('visible');
@@ -6348,6 +6845,18 @@
         }
 
         this.disconnect(false);
+        const mpcEl = document.getElementById('mpConnectOverlay');
+        const mpcSub = document.getElementById('mpcSub');
+        const mpcTip = document.getElementById('mpcTip');
+        const tips = [
+          'Tip: Tap any player name to challenge them to a $200 coastal race.',
+          'Tip: You can request a lift on cars, ATVs, Jet Skis, and the helicopter.',
+          'Tip: Open the Pause Menu to customize graphics, audio, onscreen layout, and Free Mode saves.',
+          'Tip: If a driver exits a lift, the passenger automatically takes the wheel.'
+        ];
+        if (mpcTip) mpcTip.textContent = tips[Math.floor(Math.random() * tips.length)];
+        if (mpcSub) mpcSub.textContent = room.trim() ? `Joining room "${room.trim()}"…` : 'Connecting to server & syncing world…';
+        if (mpcEl) mpcEl.classList.add('visible');
         const socket = new WebSocket(wsUrl);
         this.ws = socket;
 
@@ -6431,6 +6940,7 @@
               ensureRemoteVisual(p);
             }
             for (const v of (m.vehicles || [])) this.remoteVehicles.set(v.id, v);
+            document.getElementById('mpConnectOverlay')?.classList.remove('visible');
             if (modeOverlay) modeOverlay.classList.remove('visible');
             if (mpErrText) mpErrText.textContent = '';
             this.send({
@@ -7022,6 +7532,335 @@
       });
     }
     window.addEventListener('beforeunload', () => { if (mp.pvpRace.active) mp.forfeitPvpRace('Disconnected'); mp.disconnect(false); });
+
+
+    // =========================================================================
+    // 9. GTA VI PAUSE / SETTINGS PANEL + DEVICE DEFAULTS + 3 FREE MODE SAVES
+    // =========================================================================
+    const SETTINGS_KEY = 'gtav_settings_v1';
+    const SAVE_PREFIX = 'gtav_free_save_slot_';
+
+    function detectDeviceDefaults() {
+      const mem = Number(navigator.deviceMemory || (isAndroid ? 3 : 4));
+      const cores = Number(navigator.hardwareConcurrency || 4);
+      let quality = 'medium';
+      if (isAndroid && (mem <= 4 || cores <= 6)) quality = 'low';
+      else if (isMobileDevice) quality = mem >= 6 ? 'high' : 'medium';
+      else quality = mem >= 8 ? 'high' : 'medium';
+      return {
+        quality,
+        targetFps: isAndroid ? 30 : 60,
+        resScale: isAndroid ? 1.0 : (isMobileDevice ? 1.25 : 1.5),
+        shadows: !isAndroid,
+        colorGrade: 'vibrant',
+        masterVol: 95,
+        engineVol: 90,
+        oceanVol: 80,
+        sfxVol: 95,
+        lookSens: 5,
+        invertY: false,
+        autoSprint: false,
+        ctrlOpacity: 90,
+        btnScale: 100,
+        joyScale: 100,
+        mmScale: 95,
+        mmIdleOpacity: 72,
+        showStatus: true,
+        showHints: !isMobileDevice,
+        showLabels: true,
+      };
+    }
+
+    let userSettings = detectDeviceDefaults();
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (raw) userSettings = { ...userSettings, ...JSON.parse(raw) };
+    } catch (_) {}
+
+    function saveSettings() {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings)); } catch (_) {}
+      applySettings();
+    }
+
+    function applySettings() {
+      const root = document.documentElement;
+      root.style.setProperty('--ctrl-opacity', String(Math.max(0.25, Math.min(1, userSettings.ctrlOpacity / 100))));
+      root.style.setProperty('--ctrl-scale', String(Math.max(0.75, Math.min(1.3, userSettings.btnScale / 100))));
+      root.style.setProperty('--joy-scale', String(Math.max(0.75, Math.min(1.3, userSettings.joyScale / 100))));
+      root.style.setProperty('--mm-scale', String(Math.max(0.7, Math.min(1.3, userSettings.mmScale / 100))));
+      root.style.setProperty('--mm-idle-opacity', String(Math.max(0.2, Math.min(1, userSettings.mmIdleOpacity / 100))));
+      document.body.classList.toggle('hide-ctrl-labels', !userSettings.showLabels);
+
+      const statusEl = document.querySelector('.status-pill');
+      if (statusEl) statusEl.style.display = userSettings.showStatus ? '' : 'none';
+      const hintEl = document.getElementById('hint');
+      if (hintEl) hintEl.style.display = userSettings.showHints ? '' : 'none';
+
+      // Display / GPU settings
+      try {
+        const qMul = userSettings.quality === 'low' ? 0.85 : (userSettings.quality === 'ultra' ? 1.25 : 1.0);
+        const effDpr = Math.max(0.75, Math.min(2.0, userSettings.resScale * qMul));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, effDpr));
+        renderer.shadowMap.enabled = Boolean(userSettings.shadows);
+        keyLight.castShadow = Boolean(userSettings.shadows);
+        if (userSettings.colorGrade === 'vice') {
+          canvas.style.filter = 'contrast(1.06) saturate(1.18) hue-rotate(-3deg)';
+        } else if (userSettings.colorGrade === 'vibrant') {
+          canvas.style.filter = 'contrast(1.05) saturate(1.12)';
+        } else {
+          canvas.style.filter = 'none';
+        }
+      } catch (_) {}
+
+      // Audio master volume
+      if (audioSys && audioSys.master && !audioSys.muted) {
+        audioSys.master.gain.value = (userSettings.masterVol / 100) * 0.95;
+      }
+    }
+
+    // Minimap idle fade logic (brightens while moving/driving, softly dims when standing still)
+    setInterval(() => {
+      const mw = document.getElementById('minimapWrap');
+      if (!mw) return;
+      const movingNow = Boolean(activeVehicle && Math.abs(activeVehicle.speed || 0) > 0.5) || (typeof joyX !== 'undefined' && Math.hypot(joyX, joyY) > 6);
+      mw.classList.toggle('mm-active', movingNow);
+    }, 300);
+
+    // 3 Free Mode Save / Load / Overwrite Slots
+    function getSaveSlot(slot) {
+      try {
+        const raw = localStorage.getItem(SAVE_PREFIX + slot);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+    function writeSaveSlot(slot) {
+      if (mp && mp.connected) { showToast('Saves are Free Mode only', 'red'); return; }
+      const data = {
+        slot,
+        savedAt: new Date().toLocaleString(),
+        charKey: activeCharKey,
+        px: player.position.x, py: player.position.y, pz: player.position.z,
+        yaw: player.rotation.y,
+        hp: health, armor, stamina, oxygen,
+        cash: typeof cash !== 'undefined' ? cash : 0,
+        vehicles: vehicles.map((v) => ({
+          x: v.group.position.x, y: v.group.position.y, z: v.group.position.z,
+          ry: v.group.rotation.y, dead: Boolean(v.engineDead), sunk: Boolean(v.sunk),
+        })),
+      };
+      try {
+        localStorage.setItem(SAVE_PREFIX + slot, JSON.stringify(data));
+        showToast(`Saved to Slot ${slot}!`, 'gold');
+        renderPauseTab('saves');
+      } catch (_) {
+        showToast('Save failed (storage full)', 'red');
+      }
+    }
+    function loadSaveSlot(slot) {
+      if (mp && mp.connected) { showToast('Switch to Free Mode to load saves', 'red'); return; }
+      const d = getSaveSlot(slot);
+      if (!d) return;
+      if (activeVehicle) exitVehicle(true);
+      if (d.charKey && CHAR_SPECS[d.charKey] && d.charKey !== activeCharKey) {
+        loadCharacterSlot(d.charKey).then(() => applyActiveCharacter(d.charKey)).catch(() => {});
+      }
+      player.position.set(d.px, d.py, d.pz);
+      player.rotation.set(0, d.yaw || 0, 0);
+      health = d.hp ?? 100; armor = d.armor ?? 100; stamina = d.stamina ?? 100; oxygen = d.oxygen ?? 100;
+      if (typeof cash !== 'undefined' && typeof d.cash === 'number') cash = d.cash;
+      if (Array.isArray(d.vehicles)) {
+        d.vehicles.forEach((sv, idx) => {
+          const v = vehicles[idx];
+          if (!v || !v.loaded) return;
+          v.group.position.set(sv.x, sv.y, sv.z);
+          v.group.rotation.set(0, sv.ry || 0, 0);
+          v.speed = 0; v.latVel = 0;
+          v.engineDead = Boolean(sv.dead); v.sunk = Boolean(sv.sunk);
+        });
+      }
+      closePauseMenu();
+      showToast(`Loaded Slot ${slot}!`, 'gold');
+    }
+    function deleteSaveSlot(slot) {
+      try { localStorage.removeItem(SAVE_PREFIX + slot); } catch (_) {}
+      showToast(`Cleared Slot ${slot}`, '');
+      renderPauseTab('saves');
+    }
+
+    const pauseOverlay = document.getElementById('pauseOverlay');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const gtaList = document.getElementById('gtaList');
+    const gtaDescTitle = document.getElementById('gtaDescTitle');
+    const gtaDescText = document.getElementById('gtaDescText');
+    const gtaResumeBtn = document.getElementById('gtaResumeBtn');
+    const gtaResetBtn = document.getElementById('gtaResetBtn');
+    const pauseModeTag = document.getElementById('pauseModeTag');
+    let currentPauseTab = 'display';
+
+    function setDesc(t, d) {
+      if (gtaDescTitle) gtaDescTitle.textContent = t;
+      if (gtaDescText) gtaDescText.textContent = d;
+    }
+
+    function addSliderRow(label, desc, key, min, max, step = 1, unit = '') {
+      const row = document.createElement('div');
+      row.className = 'gta-row';
+      row.innerHTML = `<span>${label}</span><div style="display:flex;align-items:center;gap:8px;"><input type="range" min="${min}" max="${max}" step="${step}" value="${userSettings[key]}" /><span class="gta-row-val">${userSettings[key]}${unit}</span></div>`;
+      const inp = row.querySelector('input');
+      const val = row.querySelector('.gta-row-val');
+      row.addEventListener('pointerenter', () => setDesc(label, desc));
+      inp.addEventListener('input', () => {
+        userSettings[key] = Number(inp.value);
+        val.textContent = `${userSettings[key]}${unit}`;
+        setDesc(label, desc);
+        saveSettings();
+      });
+      gtaList.appendChild(row);
+    }
+    function addToggleRow(label, desc, key) {
+      const row = document.createElement('div');
+      row.className = 'gta-row';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'gta-toggle' + (userSettings[key] ? ' on' : '');
+      btn.textContent = userSettings[key] ? 'ON' : 'OFF';
+      row.innerHTML = `<span>${label}</span>`;
+      row.appendChild(btn);
+      row.addEventListener('click', () => {
+        userSettings[key] = !userSettings[key];
+        btn.classList.toggle('on', userSettings[key]);
+        btn.textContent = userSettings[key] ? 'ON' : 'OFF';
+        setDesc(label, desc);
+        saveSettings();
+      });
+      gtaList.appendChild(row);
+    }
+    function addStepperRow(label, desc, key, options) {
+      const row = document.createElement('div');
+      row.className = 'gta-row';
+      const idx = Math.max(0, options.indexOf(userSettings[key]));
+      row.innerHTML = `<span>${label}</span><div class="gta-stepper"><button class="gta-step-btn" data-d="-1" type="button">‹</button><span class="sv">${String(options[idx]).toUpperCase()}</span><button class="gta-step-btn" data-d="1" type="button">›</button></div>`;
+      const sv = row.querySelector('.sv');
+      row.querySelectorAll('.gta-step-btn').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const cur = Math.max(0, options.indexOf(userSettings[key]));
+          const next = (cur + Number(b.dataset.d) + options.length) % options.length;
+          userSettings[key] = options[next];
+          sv.textContent = String(userSettings[key]).toUpperCase();
+          setDesc(label, desc);
+          saveSettings();
+        });
+      });
+      gtaList.appendChild(row);
+    }
+
+    function renderPauseTab(tab) {
+      currentPauseTab = tab;
+      document.querySelectorAll('.gta-tab').forEach((t) => t.classList.toggle('active', t.dataset.gtab === tab));
+      if (!gtaList) return;
+      gtaList.innerHTML = '';
+      if (pauseModeTag) pauseModeTag.textContent = (mp && mp.connected) ? `ONLINE • ${mp.roomId}` : 'FREE MODE';
+
+      if (tab === 'display') {
+        addStepperRow('Graphics Quality', 'Defaults to your device hardware. Lower improves FPS on older phones.', 'quality', ['low', 'medium', 'high', 'ultra']);
+        addStepperRow('Target Frame Rate', '30 FPS saves battery on Android; 60 FPS feels ultra smooth on flagship phones.', 'targetFps', [30, 60]);
+        addStepperRow('Resolution Scale', 'Caps pixel ratio for sharp visuals or maximum smoothness.', 'resScale', [0.75, 1.0, 1.25, 1.5]);
+        addToggleRow('Dynamic Shadows', 'Sun shadows on characters and vehicles.', 'shadows');
+        addStepperRow('GTA Color Grade', 'Choose Vice magenta sunset, Vibrant coastal sun, or Natural grading.', 'colorGrade', ['vibrant', 'vice', 'natural']);
+        setDesc('Display & Graphics', 'Settings auto-match your device specs until you customize them. Saved automatically.');
+      } else if (tab === 'audio') {
+        addSliderRow('Master Volume', 'Overall volume of all game audio.', 'masterVol', 0, 100, 5, '%');
+        addSliderRow('Engine & Helicopter', 'Volume of ATVs, cars, Jet Skis, and helicopter rotors.', 'engineVol', 0, 100, 5, '%');
+        addSliderRow('Ocean & Ambient', 'Coastal waves and shoreline wind volume.', 'oceanVol', 0, 100, 5, '%');
+        addSliderRow('SFX & Punch Hits', 'Impact punches, splashes, and UI alerts.', 'sfxVol', 0, 100, 5, '%');
+        setDesc('Audio Mix', 'Fine-tune every sound channel independently for speakers or headphones.');
+      } else if (tab === 'controls') {
+        addSliderRow('Look Sensitivity', 'Adjusts camera orbit speed when dragging the screen.', 'lookSens', 1, 10, 1, '');
+        addToggleRow('Invert Y-Axis', 'Reverses vertical camera drag direction.', 'invertY');
+        addToggleRow('Auto Sprint', 'Run automatically when pushing the joystick all the way.', 'autoSprint');
+        setDesc('Controls', 'Customize camera sensitivity and movement preferences.');
+      } else if (tab === 'onscreen') {
+        addSliderRow('Control Opacity', 'Makes joystick & action buttons more transparent so you see more of the world.', 'ctrlOpacity', 25, 100, 5, '%');
+        addSliderRow('Action Button Size', 'Resize Run, Jump, and Punch buttons.', 'btnScale', 75, 130, 5, '%');
+        addSliderRow('Joystick Size', 'Resize the floating left movement stick.', 'joyScale', 75, 130, 5, '%');
+        addSliderRow('Minimap Size', 'Scale the bottom-left GTA radar.', 'mmScale', 70, 130, 5, '%');
+        addSliderRow('Minimap Idle Opacity', 'Fade radar gently when standing still to keep the screen clean.', 'mmIdleOpacity', 20, 100, 5, '%');
+        addToggleRow('Show Top Status Bar', 'Toggle time, temperature, and tide pill.', 'showStatus');
+        addToggleRow('Show Button Key Hints', 'Display desktop key labels inside buttons.', 'showLabels');
+        addToggleRow('Show Bottom Hint Text', 'Show keyboard control hint bar.', 'showHints');
+        setDesc('Onscreen Layout', 'Customize size, visibility, and idle opacity of every HUD element and save automatically.');
+      } else if (tab === 'saves') {
+        const isOnline = Boolean(mp && mp.connected);
+        for (let slot = 1; slot <= 3; slot++) {
+          const data = getSaveSlot(slot);
+          const card = document.createElement('div');
+          card.className = 'gta-save-card';
+          const meta = document.createElement('div');
+          meta.className = 'gta-save-meta';
+          if (data) {
+            meta.innerHTML = `<strong>Slot ${slot} — ${(data.charKey || 'franklin').toUpperCase()}</strong><span>${data.savedAt} • HP ${Math.round(data.hp ?? 100)} • $${data.cash ?? 0}</span>`;
+          } else {
+            meta.innerHTML = `<strong>Slot ${slot} — Empty</strong><span>No save stored yet</span>`;
+          }
+          const btns = document.createElement('div');
+          btns.className = 'gta-save-btns';
+          if (!isOnline) {
+            const sBtn = document.createElement('button');
+            sBtn.type = 'button';
+            sBtn.className = data ? 'gta-sbtn warn' : 'gta-sbtn primary';
+            sBtn.textContent = data ? 'Overwrite' : 'Save';
+            sBtn.addEventListener('click', () => writeSaveSlot(slot));
+            btns.appendChild(sBtn);
+            if (data) {
+              const lBtn = document.createElement('button');
+              lBtn.type = 'button'; lBtn.className = 'gta-sbtn primary'; lBtn.textContent = 'Load';
+              lBtn.addEventListener('click', () => loadSaveSlot(slot));
+              btns.appendChild(lBtn);
+              const dBtn = document.createElement('button');
+              dBtn.type = 'button'; dBtn.className = 'gta-sbtn danger'; dBtn.textContent = 'Delete';
+              dBtn.addEventListener('click', () => deleteSaveSlot(slot));
+              btns.appendChild(dBtn);
+            }
+          }
+          card.appendChild(meta);
+          card.appendChild(btns);
+          gtaList.appendChild(card);
+        }
+        setDesc('Free Mode Saves (3 Slots)', isOnline ? 'Saving/loading is disabled in Online Multiplayer. Switch to Free Mode to use your 3 save slots.' : 'Save up to 3 full Free Mode states including position, character, HP, cash, and all 10 vehicles. Load or overwrite anytime.');
+      }
+    }
+
+    function openPauseMenu(tab = 'display') {
+      if (!pauseOverlay) return;
+      renderPauseTab(tab);
+      pauseOverlay.classList.add('visible');
+    }
+    function closePauseMenu() {
+      if (pauseOverlay) pauseOverlay.classList.remove('visible');
+    }
+    if (pauseBtn) pauseBtn.addEventListener('click', () => openPauseMenu(currentPauseTab));
+    if (gtaResumeBtn) gtaResumeBtn.addEventListener('click', closePauseMenu);
+    if (gtaResetBtn) gtaResetBtn.addEventListener('click', () => {
+      userSettings = detectDeviceDefaults();
+      saveSettings();
+      renderPauseTab(currentPauseTab);
+      showToast('Reset to device defaults', 'gold');
+    });
+    document.querySelectorAll('.gta-tab').forEach((t) => {
+      t.addEventListener('click', () => renderPauseTab(t.dataset.gtab));
+    });
+    document.getElementById('mpcCancelBtn')?.addEventListener('click', () => {
+      document.getElementById('mpConnectOverlay')?.classList.remove('visible');
+      mp.disconnect(true);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape') {
+        if (pauseOverlay?.classList.contains('visible')) closePauseMenu();
+        else openPauseMenu(currentPauseTab);
+      }
+    });
+    applySettings();
 
     animate();
   </script>
