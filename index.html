@@ -2433,6 +2433,7 @@
       swim:      { file: 'Swim.fbx', trim: null },
       rideAtv:   { file: 'RideATV.fbx', trim: null },
       rideJetSki:{ file: 'RideJetSki.fbx', trim: null },
+      death:     { file: 'MotionSmith_death_fall_take2_franklin_clinton_mixamo.fbx', trim: null },
     };
 
     const player = new THREE.Group();
@@ -2496,7 +2497,8 @@
       canvas.classList.add('wasted-fx');
       drownOverlay.classList.remove('slam', 'can-respawn');
       drownOverlay.classList.add('visible');
-      // Play iconic GTA V wasted.mp3 immediately on impact (t = 0.00s)
+      // Play iconic GTA V wasted.mp3 + Mixamo death fall animation immediately on impact
+      if (!activeVehicle && actions.death) playAnim('death', 0.14, 'once', 1.0);
       playOneShot('wasted', 0.96, 1.0);
       // Sync red WASTED banner slam to exact wasted.mp3 hit peak @ 2.34s!
       wastedTimer1 = setTimeout(() => {
@@ -2956,6 +2958,9 @@
         frankSlot.actions = bindSharedClips(frankSlot.mixer);
         applyActiveCharacter('franklin');
         updateWorldEnvironment(0.016);
+        if (typeof renderer.compileAsync === 'function') {
+          try { await renderer.compileAsync(scene, camera); } catch (_) {}
+        }
         renderer.render(scene, camera);
         setProgress(100, 'Ready!');
         setTimeout(() => { loaderEl.classList.add('hidden'); if (typeof openModeOverlay === 'function' && !mp.modeChosen) openModeOverlay(); }, 180);
@@ -6362,6 +6367,9 @@
                 rx: av.group.rotation.x,
                 ry: av.group.rotation.y,
                 rz: av.group.rotation.z,
+                vx: Math.sin(av.group.rotation.y) * (av.speed || 0),
+                vy: av.vertVel || 0,
+                vz: Math.cos(av.group.rotation.y) * (av.speed || 0),
                 spd: av.speed,
                 dead: av.engineDead ? 1 : 0,
                 sunk: av.sunk ? 1 : 0,
@@ -6370,7 +6378,7 @@
               };
             }
             this.send(payload);
-          }, 100);
+          }, 50);
         };
 
         socket.onmessage = (evt) => {
@@ -6451,7 +6459,20 @@
                 cur.r = p.r || HUMAN_RADIUS; cur.h = p.h || 1.83;
               }
             }
-            for (const v of (m.v || [])) this.remoteVehicles.set(v.id, v);
+            const _snapNow = performance.now();
+            for (const v of (m.v || [])) {
+              const prev = this.remoteVehicles.get(v.id);
+              const snaps = (prev && prev._snaps) ? prev._snaps : [];
+              snaps.push({
+                t: _snapNow, x: v.x, y: v.y, z: v.z,
+                rx: v.rx || 0, ry: v.ry || 0, rz: v.rz || 0,
+                vx: v.vx || 0, vy: v.vy || 0, vz: v.vz || 0, spd: v.spd || 0
+              });
+              while (snaps.length > 8) snaps.shift();
+              v._snaps = snaps;
+              v._snappedInit = prev ? prev._snappedInit : false;
+              this.remoteVehicles.set(v.id, v);
+            }
             return;
           }
           if (m.t === 'v_lock') {
@@ -6555,9 +6576,13 @@
         if (!this.connected) return;
         const k = 1 - Math.exp(-dt * 12);
 
-        // Pro jitter-buffered glide for remote vehicles (zero 4G/LTE packet bump or shake!)
-        const kvPos = 1 - Math.exp(-dt * 8.5);
-        const kvRot = 1 - Math.exp(-dt * 9.0);
+        // Entity Interpolation Buffer (~100 ms in the past) + Quaternion.slerp() (silky-smooth 60-144 FPS!)
+        const renderTime = performance.now() - 100;
+        const kvPos = 1 - Math.exp(-dt * 15);
+        const qA = this._qA || (this._qA = new THREE.Quaternion());
+        const qB = this._qB || (this._qB = new THREE.Quaternion());
+        const eTmp = this._eTmp || (this._eTmp = new THREE.Euler());
+        const vTarget = this._vTarget || (this._vTarget = new THREE.Vector3());
         for (const [vid, rv] of this.remoteVehicles) {
           const v = vehicles[vid];
           if (!v || !v.loaded || v.vanished || v === activeVehicle) continue;
@@ -6571,32 +6596,47 @@
             rv._snappedInit = true;
             v.group.position.set(srvX, srvY, srvZ);
             v.group.rotation.set(rv.rx || 0, rv.ry || 0, rv.rz || 0);
-          } else if (isDrivenByOther) {
-            // 1. Glide forward smoothly at the car's REAL reported speed every render frame
-            const ry = rv.ry ?? v.group.rotation.y;
-            v.group.position.x += Math.sin(ry) * srvSpd * dt;
-            v.group.position.z += Math.cos(ry) * srvSpd * dt;
-            // 2. Gently correct any drift toward exact server position (never snaps/jerks!)
-            v.group.position.x += (srvX - v.group.position.x) * kvPos;
-            v.group.position.y += (srvY - v.group.position.y) * kvPos;
-            v.group.position.z += (srvZ - v.group.position.z) * kvPos;
-            // 3. Soft suspension-like rotation smoothing
-            let dy = ry - v.group.rotation.y;
-            while (dy > Math.PI) dy -= Math.PI * 2;
-            while (dy < -Math.PI) dy += Math.PI * 2;
-            v.group.rotation.y += dy * kvRot;
-            v.group.rotation.x += ((rv.rx ?? v.group.rotation.x) - v.group.rotation.x) * kvRot;
-            v.group.rotation.z += ((rv.rz ?? v.group.rotation.z) - v.group.rotation.z) * kvRot;
-          } else if (jumpDist2 > 0.04 || Math.abs(srvY - v.group.position.y) > 0.04) {
-            v.group.position.x += (srvX - v.group.position.x) * kvPos;
-            v.group.position.y += (srvY - v.group.position.y) * kvPos;
-            v.group.position.z += (srvZ - v.group.position.z) * kvPos;
-            let dy = (rv.ry ?? v.group.rotation.y) - v.group.rotation.y;
-            while (dy > Math.PI) dy -= Math.PI * 2;
-            while (dy < -Math.PI) dy += Math.PI * 2;
-            v.group.rotation.y += dy * kvRot;
-            v.group.rotation.x += ((rv.rx ?? v.group.rotation.x) - v.group.rotation.x) * kvRot;
-            v.group.rotation.z += ((rv.rz ?? v.group.rotation.z) - v.group.rotation.z) * kvRot;
+            v.speed = srvSpd;
+            v.engineDead = Boolean(rv.dead);
+            v.sunk = Boolean(rv.sunk);
+            if (v.type === 'air') v.rotorRPM = rv.rpm || 0;
+            continue;
+          }
+          const snaps = rv._snaps;
+          if (isDrivenByOther && snaps && snaps.length >= 2) {
+            // Find snapshotA <= renderTime <= snapshotB
+            let sA = snaps[0], sB = snaps[snaps.length - 1];
+            for (let i = 0; i < snaps.length - 1; i++) {
+              if (snaps[i].t <= renderTime && snaps[i + 1].t >= renderTime) {
+                sA = snaps[i]; sB = snaps[i + 1]; break;
+              }
+            }
+            if (renderTime >= sB.t) {
+              // Brief packet delay -> gentle dead-reckoning along real vx/vy/vz (clamped <= 0.15s)
+              const ext = Math.min(0.15, (renderTime - sB.t) / 1000);
+              vTarget.set(sB.x + sB.vx * ext, sB.y + sB.vy * ext, sB.z + sB.vz * ext);
+              eTmp.set(sB.rx, sB.ry, sB.rz);
+              qB.setFromEuler(eTmp);
+            } else {
+              const span = Math.max(1, sB.t - sA.t);
+              const f = THREE.MathUtils.clamp((renderTime - sA.t) / span, 0, 1);
+              vTarget.set(
+                THREE.MathUtils.lerp(sA.x, sB.x, f),
+                THREE.MathUtils.lerp(sA.y, sB.y, f),
+                THREE.MathUtils.lerp(sA.z, sB.z, f)
+              );
+              eTmp.set(sA.rx, sA.ry, sA.rz); qA.setFromEuler(eTmp);
+              eTmp.set(sB.rx, sB.ry, sB.rz); qB.setFromEuler(eTmp);
+              qB.slerp(qA, 1 - f);
+            }
+            v.group.position.lerp(vTarget, kvPos);
+            v.group.quaternion.slerp(qB, kvPos);
+          } else if (jumpDist2 > 0.04 || Math.abs(srvY - v.group.position.y) > 0.04 || isDrivenByOther) {
+            vTarget.set(srvX, srvY, srvZ);
+            eTmp.set(rv.rx || 0, rv.ry || 0, rv.rz || 0);
+            qB.setFromEuler(eTmp);
+            v.group.position.lerp(vTarget, kvPos);
+            v.group.quaternion.slerp(qB, kvPos);
           }
           v.speed = srvSpd;
           v.engineDead = Boolean(rv.dead);
