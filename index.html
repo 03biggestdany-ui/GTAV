@@ -1986,6 +1986,297 @@
       background: linear-gradient(180deg, rgba(6,8,12,0.72) 0%, rgba(6,8,12,0.88) 100%), url('loading_bg.jpg') center/cover no-repeat, rgba(8,10,12,0.86) !important;
     }
 
+  
+    /* === EXACT APPROVED GTA V VIDEO, LANDING & NETLIFY-SAFE LAYOUT === */
+    #introVideoScreen {
+      background: #000 !important;
+      pointer-events: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+    #introVideo {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      pointer-events: none !important;
+      background: #000 !important;
+    }
+    #introVideo::-webkit-media-controls,
+    #introVideo::-webkit-media-controls-enclosure,
+    #introVideo::-webkit-media-controls-panel,
+    #introVideo::-webkit-media-controls-play-button,
+    #introVideo::-webkit-media-controls-start-playback-button {
+      display: none !important;
+      opacity: 0 !important;
+      -webkit-appearance: none !important;
+    }
+    .iv-hud, #ivSoundBtn, #ivSkipBtn, #ivStatus { display: none !important; }
+
+    /* Full-screen GTA V landing/mode screen (replaces rounded popup card) */
+    #modeOverlay {
+      display: none;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      padding: max(18px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left)) !important;
+      background:
+        linear-gradient(90deg, rgba(6, 10, 14, 0.88) 0%, rgba(6, 10, 14, 0.62) 48%, rgba(6, 10, 14, 0.34) 100%),
+        url('loading_bg.jpg') center/cover no-repeat,
+        #070a0f !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      overflow: hidden !important;
+    }
+    #modeOverlay.visible { display: flex !important; }
+    .mode-card {
+      width: min(760px, 100%) !important;
+      max-height: calc(100vh - 36px) !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      gap: 10px !important;
+      display: grid !important;
+      grid-template-columns: 270px 1fr !important;
+      align-items: start !important;
+      overflow: hidden !important;
+    }
+    .mode-title {
+      grid-column: 1 / -1 !important;
+      text-align: left !important;
+      font-size: 30px !important;
+      font-weight: 900 !important;
+      letter-spacing: -0.01em !important;
+      color: #fff !important;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75) !important;
+      margin-bottom: 0 !important;
+    }
+    .mode-sub {
+      grid-column: 1 / -1 !important;
+      text-align: left !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.14em !important;
+      text-transform: uppercase !important;
+      color: rgba(235, 240, 245, 0.78) !important;
+      margin: -6px 0 6px !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.25) !important;
+      padding-bottom: 8px !important;
+    }
+    #btnFreeMode, #btnShowOnline {
+      grid-column: 1 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      border-left: 4px solid rgba(255, 255, 255, 0.22) !important;
+      background: rgba(8, 12, 16, 0.84) !important;
+      color: #f1f5f9 !important;
+      justify-content: flex-start !important;
+      padding: 13px 16px !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.08em !important;
+      text-transform: uppercase !important;
+      height: auto !important;
+    }
+    #btnFreeMode { border-left-color: #4ac05c !important; }
+    #btnShowOnline { border-left-color: #40a8e0 !important; }
+    #btnFreeMode:hover, #btnFreeMode:active,
+    #btnShowOnline:hover, #btnShowOnline:active {
+      background: #ffffff !important;
+      color: #0a0e12 !important;
+    }
+    #onlineSetup {
+      grid-column: 2 !important;
+      grid-row: 3 / span 6 !important;
+      margin-top: -46px !important;
+      padding: 12px 14px !important;
+      border-top: none !important;
+      border-left: 2px solid rgba(255, 255, 255, 0.25) !important;
+      background: rgba(8, 12, 16, 0.84) !important;
+      gap: 7px !important;
+      max-height: calc(100vh - 110px) !important;
+      overflow-y: auto !important;
+    }
+    #onlineSetup .mp-field {
+      height: 32px !important;
+      border-radius: 0 !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      background: rgba(0, 0, 0, 0.55) !important;
+      color: #fff !important;
+      font-size: 12px !important;
+    }
+    #onlineSetup .mode-btn {
+      border-radius: 0 !important;
+      height: 33px !important;
+      padding: 0 12px !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.08em !important;
+      text-transform: uppercase !important;
+    }
+    #onlineSetup .mode-btn.online {
+      background: #ffffff !important;
+      color: #0a0e12 !important;
+      border: none !important;
+    }
+    #onlineSetup .mode-btn.subtle {
+      background: rgba(255, 255, 255, 0.1) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    }
+    .mp-char-pick {
+      border-radius: 0 !important;
+      height: 30px !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.06em !important;
+      text-transform: uppercase !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      background: rgba(0, 0, 0, 0.45) !important;
+      color: #e2e8f0 !important;
+    }
+    .mp-char-pick.selected {
+      background: #ffffff !important;
+      color: #0a0e12 !important;
+      border-color: #ffffff !important;
+    }
+    /* Clear bottom-right "Powered by Netlify" badge completely */
+    #actions {
+      bottom: max(58px, calc(env(safe-area-inset-bottom) + 52px)) !important;
+      right: max(18px, env(safe-area-inset-right)) !important;
+    }
+
+  
+    /* === 100% PIXEL-MATCH: DOUBLE-RING DIAMOND BUTTONS & BOTTOM-RIGHT LOADING === */
+    #actions .actBtn {
+      position: relative !important;
+      border-radius: 50% !important;
+      border: 2px solid rgba(255, 255, 255, 0.72) !important;
+      background: radial-gradient(circle at 50% 42%, rgba(24, 30, 38, 0.72) 0%, rgba(14, 18, 24, 0.82) 100%) !important;
+      box-shadow:
+        inset 0 0 0 5px rgba(14, 18, 24, 0.75),
+        inset 0 0 0 7px var(--btn-ring, rgba(255, 255, 255, 0.78)),
+        0 6px 18px rgba(0, 0, 0, 0.45) !important;
+      overflow: visible !important;
+      color: #ffffff !important;
+    }
+    #actions .actBtn.run   { --btn-ring: rgba(110, 231, 152, 0.92); }
+    #actions .actBtn.jump  { --btn-ring: rgba(251, 191, 36, 0.92); }
+    #actions .actBtn.punch { --btn-ring: rgba(248, 113, 113, 0.92); }
+    /* 4 cardinal white diamond ticks around outer ring */
+    #actions .actBtn::before,
+    #actions .actBtn::after {
+      content: "" !important;
+      position: absolute !important;
+      pointer-events: none !important;
+      inset: -4px !important;
+      background:
+        /* top */
+        linear-gradient(45deg, transparent 40%, #fff 40%, #fff 60%, transparent 60%) 50% 0 / 8px 8px no-repeat,
+        /* bottom */
+        linear-gradient(45deg, transparent 40%, #fff 40%, #fff 60%, transparent 60%) 50% 100% / 8px 8px no-repeat,
+        /* left */
+        linear-gradient(45deg, transparent 40%, #fff 40%, #fff 60%, transparent 60%) 0 50% / 8px 8px no-repeat,
+        /* right */
+        linear-gradient(45deg, transparent 40%, #fff 40%, #fff 60%, transparent 60%) 100% 50% / 8px 8px no-repeat !important;
+      transform: none !important;
+      opacity: 0.95 !important;
+    }
+    #actions .actBtn::after { display: none !important; }
+    #actions .actBtn svg { display: none !important; }
+    #actions .actBtn span { font-weight: 900 !important; letter-spacing: 0.05em !important; }
+    #actions .actBtn span.sub { font-size: 9px !important; opacity: 0.78 !important; }
+
+    /* Bottom-right GTA V Connecting Online layout matching mockup exactly */
+    #mpConnectOverlay {
+      display: none;
+      align-items: flex-end !important;
+      justify-content: flex-end !important;
+      text-align: left !important;
+      padding: 28px 34px 32px !important;
+      gap: 8px !important;
+      background:
+        linear-gradient(180deg, rgba(6, 10, 14, 0.42) 0%, rgba(6, 10, 14, 0.88) 100%),
+        url('loading_bg.jpg') center/cover no-repeat,
+        #0b0d12 !important;
+    }
+    #mpConnectOverlay.visible { display: flex !important; }
+    #mpConnectOverlay::before {
+      content: "GTA COASTAL LIVE";
+      position: fixed;
+      top: 20px;
+      right: 30px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.86);
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    #mpConnectOverlay .mpc-spinner {
+      position: fixed !important;
+      right: 368px !important;
+      bottom: 102px !important;
+      width: 30px !important;
+      height: 30px !important;
+      border: 4px solid rgba(255, 255, 255, 0.25) !important;
+      border-top-color: #facc15 !important;
+      border-radius: 50% !important;
+    }
+    #mpConnectOverlay .mpc-title {
+      font-size: 24px !important;
+      font-weight: 900 !important;
+      letter-spacing: 0.03em !important;
+      text-transform: uppercase !important;
+      width: 330px !important;
+      margin: 0 !important;
+    }
+    #mpConnectOverlay .mpc-sub {
+      font-size: 12px !important;
+      color: rgba(225, 232, 238, 0.88) !important;
+      width: 330px !important;
+      margin: 0 0 6px !important;
+    }
+    #mpConnectOverlay .mpc-bar {
+      width: 382px !important;
+      height: 8px !important;
+      border-radius: 0 !important;
+      background: rgba(255, 255, 255, 0.22) !important;
+      overflow: hidden !important;
+      margin: 0 0 6px !important;
+    }
+    #mpConnectOverlay .mpc-bar i {
+      background: #facc15 !important;
+      border-radius: 0 !important;
+    }
+    #mpConnectOverlay .mpc-tip {
+      position: fixed !important;
+      left: 28px !important;
+      bottom: 30px !important;
+      max-width: min(460px, calc(100vw - 470px)) !important;
+      padding: 10px 14px !important;
+      border-radius: 6px !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      background: rgba(8, 12, 16, 0.78) !important;
+      text-align: left !important;
+      font-size: 12px !important;
+      line-height: 1.4 !important;
+      margin: 0 !important;
+    }
+    #mpConnectOverlay #mpcCancelBtn {
+      width: auto !important;
+      padding: 7px 18px !important;
+      border-radius: 3px !important;
+      border: 1px solid rgba(255, 255, 255, 0.65) !important;
+      background: rgba(16, 20, 26, 0.85) !important;
+      color: #fff !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.08em !important;
+      text-transform: uppercase !important;
+      align-self: flex-end !important;
+    }
+
   </style>
 
   <script type="importmap">
@@ -2004,12 +2295,7 @@
 
   <!-- GTA V Intro Video Loading Screen (unloads from RAM/cache once finished!) -->
   <div id="introVideoScreen" aria-label="Loading Game">
-    <video id="introVideo" src="gtafirstscreen.MOV" autoplay playsinline muted preload="auto"></video>
-    <div class="iv-hud">
-      <button id="ivSoundBtn" class="iv-btn" type="button">Sound On</button>
-      <div id="ivStatus" class="iv-status">Loading 0%</div>
-      <button id="ivSkipBtn" class="iv-btn" type="button">Skip</button>
-    </div>
+    <video id="introVideo" src="gtafirstscreen.MOV" autoplay playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback"></video>
   </div>
 
   <!-- Onscreen HUD Drag-and-Drop Editor Bar -->
@@ -2180,7 +2466,7 @@
 
   <div id="modeOverlay" role="dialog" aria-label="Choose Game Mode">
     <div class="mode-card">
-      <div class="mode-title">Coastal World</div>
+      <div class="mode-title">Grand Theft Auto V</div>
       <div class="mode-sub">Choose your mode before entering</div>
       <button id="btnFreeMode" class="mode-btn free" type="button">Free Mode (Solo)</button>
       <button id="btnShowOnline" class="mode-btn online" type="button">Online Multiplayer</button>
@@ -8171,13 +8457,20 @@
     (function setupIntroVideo() {
       const scr = document.getElementById('introVideoScreen');
       const vid = document.getElementById('introVideo');
-      const skipBtn = document.getElementById('ivSkipBtn');
-      const sndBtn = document.getElementById('ivSoundBtn');
       if (!scr || !vid) return;
       let cleaned = false;
+      function unmuteOnGesture() {
+        if (cleaned || !vid) return;
+        vid.muted = false;
+        vid.volume = 1;
+        const p = vid.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
       function finishIntro() {
         if (cleaned) return;
         cleaned = true;
+        document.removeEventListener('pointerdown', unmuteOnGesture, true);
+        document.removeEventListener('touchstart', unmuteOnGesture, true);
         try {
           vid.pause();
           vid.removeAttribute('src');
@@ -8188,13 +8481,24 @@
         scr.remove();
         if (typeof openModeOverlay === 'function' && !mp.modeChosen) openModeOverlay();
       }
+      vid.controls = false;
+      vid.removeAttribute('controls');
+      vid.muted = false;
+      vid.volume = 1;
+      const playAttempt = vid.play();
+      if (playAttempt && typeof playAttempt.catch === 'function') {
+        playAttempt.catch(() => {
+          // iOS Safari blocks unmuted autoplay before gesture: play silently with no controls/buttons,
+          // and enable sound automatically on the user's first touch anywhere.
+          vid.muted = true;
+          const mutedPlay = vid.play();
+          if (mutedPlay && typeof mutedPlay.catch === 'function') mutedPlay.catch(() => {});
+          document.addEventListener('pointerdown', unmuteOnGesture, { once: true, capture: true });
+          document.addEventListener('touchstart', unmuteOnGesture, { once: true, capture: true });
+        });
+      }
       vid.addEventListener('ended', finishIntro);
       vid.addEventListener('error', finishIntro);
-      if (skipBtn) skipBtn.addEventListener('click', finishIntro);
-      if (sndBtn) sndBtn.addEventListener('click', () => {
-        vid.muted = !vid.muted;
-        sndBtn.textContent = vid.muted ? 'Sound On' : 'Mute';
-      });
       // Safety fallback if video file isn't uploaded yet
       setTimeout(() => { if (!cleaned && vid.readyState === 0) finishIntro(); }, 3800);
     })();
