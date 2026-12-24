@@ -1169,6 +1169,20 @@
     .rp-btn.yes { background: rgba(22, 163, 74, 0.9); border-color: rgba(74, 222, 128, 0.8); }
     .rp-btn.no { background: rgba(153, 27, 27, 0.85); border-color: rgba(248, 113, 113, 0.8); }
 
+
+    /* Android Chrome performance: disable expensive backdrop-filter blur over live WebGL canvas */
+    @media (hover: none) and (pointer: coarse) {
+      .status-pill, #joyZone, .actBtn, .sound-btn, .char-btn, .swim-hud,
+      .veh-btn, .veh-btn-alt, .brake-btn, .speed-pill, .race-btn, #raceMenu,
+      .rh-pill, #toastBanner, .heli-btn, #mpBtn, #mpPanel, #ridePrompt, #modeOverlay {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .status-pill, #joyZone, .actBtn, .sound-btn, .char-btn, .race-btn, #mpBtn {
+        background: rgba(10, 18, 30, 0.72);
+      }
+    }
+
   </style>
 
   <script type="importmap">
@@ -1370,6 +1384,7 @@
     import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
     import { TDSLoader } from 'three/addons/loaders/TDSLoader.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
     const loaderEl    = document.getElementById('loader');
     const loaderTitle = document.getElementById('loaderTitle');
@@ -1388,18 +1403,21 @@
     // 1. RENDERER & SCENE (Optimized for Mobile — DPR <= 1.5, 1024 shadows)
     // =========================================================================
     const canvas = document.getElementById('c');
+    const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const isAndroid = /Android/i.test(navigator.userAgent || '');
     const isHighDpi = (window.devicePixelRatio || 1) >= 2;
     const renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: !isHighDpi,
-      powerPreference: 'default',
+      antialias: !isMobileDevice && !isHighDpi,
+      powerPreference: isAndroid ? 'low-power' : 'default',
       stencil: false,
       preserveDrawingBuffer: false
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    // Cap pixel ratio for silky FPS on Android & iPhone XR
+    renderer.setPixelRatio(isAndroid ? 1.0 : Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.25 : 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = isAndroid ? THREE.BasicShadowMap : THREE.PCFShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.04;
@@ -1423,7 +1441,7 @@
 
     const keyLight = new THREE.DirectionalLight(0xfff5e0, 2.0);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(isAndroid ? 512 : 1024, isAndroid ? 512 : 1024);
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 42;
     const sd = 12;
@@ -2216,7 +2234,7 @@
     scene.add(new THREE.Mesh(oceanGeo, oceanMat));
 
     // Lightweight mobile-friendly Rain & Snow particles centered around Franklin
-    const RAIN_COUNT = 1200;
+    const RAIN_COUNT = isMobileDevice ? 450 : 1200;
     const rainPos = new Float32Array(RAIN_COUNT * 6);
     const rainOff = new Float32Array(RAIN_COUNT * 3);
     for (let i = 0; i < RAIN_COUNT; i++) {
@@ -2230,7 +2248,7 @@
     rainLines.frustumCulled = false;
     scene.add(rainLines);
 
-    const SNOW_COUNT = 1100;
+    const SNOW_COUNT = isMobileDevice ? 400 : 1100;
     const snowPos = new Float32Array(SNOW_COUNT * 3);
     const snowOff = new Float32Array(SNOW_COUNT * 3);
     const snowSeed = new Float32Array(SNOW_COUNT);
@@ -4067,7 +4085,20 @@
       if (!activeVehicle) return;
       const v = activeVehicle;
       activeVehicle = null;
-      if (!skipMp && typeof mp !== 'undefined' && mp.connected) mp.send({ t: 'v_exit' });
+      if (!skipMp && typeof mp !== 'undefined' && mp.connected) {
+        mp.send({
+          t: 'u', x: player.position.x, y: player.position.y, z: player.position.z,
+          vx: 0, vy: 0, vz: 0, yaw: v.group.rotation.y, r: HUMAN_RADIUS, h: CHAR_SPECS[activeCharKey]?.height || 1.83,
+          c: activeCharKey, a: 'idle', v: v.vehIdx, dead: isDrowned ? 1 : 0,
+          vs: {
+            x: v.group.position.x, y: v.group.position.y, z: v.group.position.z,
+            rx: v.group.rotation.x, ry: v.group.rotation.y, rz: v.group.rotation.z,
+            spd: 0, dead: v.engineDead ? 1 : 0, sunk: v.sunk ? 1 : 0, rpm: v.rotorRPM || 0,
+            ms: (v.id === 'jeep' || v.id === 'heli') ? 4 : 2,
+          },
+        });
+        mp.send({ t: 'v_exit' });
+      }
       brakeHeld = false;
       if (brakeBtn) brakeBtn.classList.remove('active');
       document.body.classList.remove('driving');
@@ -4703,7 +4734,8 @@
         for (const v of vehicles) {
           if (!v.loaded || v.vanished || (v.sunk && v.waterDepth > 0.55)) continue;
           const d = Math.hypot(player.position.x - v.group.position.x, player.position.z - v.group.position.z);
-          const reach = Math.max(v.halfW, v.halfL) + 2.8;
+          const occ = (typeof mp !== 'undefined' && mp.connected && mp.isVehicleOccupiedByOther(v.vehIdx));
+          const reach = occ ? 6.0 : (Math.max(v.halfW, v.halfL) + 2.8);
           if (d < reach && d < bestD) { bestD = d; nearbyVehicle = v; }
         }
         if (typeof mp !== 'undefined' && mp.passengerVehIdx >= 0) {
@@ -4811,7 +4843,7 @@
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(isAndroid ? 1.0 : Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.25 : 1.5));
     });
 
 
@@ -5860,24 +5892,38 @@
       const entry = { group, placeholder, rig: null, mixer: null, actions: null, curAnim: null, charKey: p.c, loading: false };
       remoteMeshes.set(p.id, entry);
 
-      // Lazy-load the matching rig (sharing already-loaded animClips for minimal iPhone XR RAM!)
+      // Lazy-load the matching rig using SkeletonUtils.clone (CRITICAL for SkinnedMesh visibility!)
       const wantKey = CHAR_SPECS[p.c] ? p.c : 'franklin';
       entry.loading = true;
       loadCharacterSlot(wantKey).then((slot) => {
         if (!remoteMeshes.has(p.id)) return;
-        const clone = slot.root.clone(true);
+        const clone = SkeletonUtils.clone(slot.root);
         clone.visible = true;
-        clone.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
-        group.remove(placeholder);
-        group.add(clone);
+        clone.position.set(0, 0, 0);
+        clone.rotation.set(0, 0, 0);
+        clone.traverse((o) => {
+          if (o.isMesh) {
+            o.visible = true;
+            o.castShadow = false;
+            o.receiveShadow = false;
+            o.frustumCulled = false; // never vanish when camera orbits
+          }
+        });
         const rMixer = new THREE.AnimationMixer(clone);
         const refPelvis = (charSlots.franklin && charSlots.franklin.pelvisLen) ? charSlots.franklin.pelvisLen : slot.pelvisLen;
         const rActions = bindSharedClips(rMixer, slot.pelvisLen / Math.max(refPelvis, 0.001));
+        group.remove(placeholder);
+        group.add(clone);
         entry.rig = clone;
         entry.mixer = rMixer;
         entry.actions = rActions;
-        if (rActions.idle) { rActions.idle.play(); entry.curAnim = 'idle'; }
-      }).catch(() => {}).finally(() => { entry.loading = false; });
+        entry.charKey = wantKey;
+        const startAnim = (p.a && rActions[p.a]) ? p.a : 'idle';
+        if (rActions[startAnim]) { rActions[startAnim].play(); entry.curAnim = startAnim; }
+        rMixer.update(0.0);
+      }).catch((err) => {
+        console.warn('Remote rig fallback kept:', err && err.message ? err.message : err);
+      }).finally(() => { entry.loading = false; });
 
       return entry;
     }
@@ -6084,6 +6130,12 @@
             for (const v of (m.vehicles || [])) this.remoteVehicles.set(v.id, v);
             if (modeOverlay) modeOverlay.classList.remove('visible');
             if (mpErrText) mpErrText.textContent = '';
+            this.send({
+              t: 'u', x: player.position.x, y: player.position.y, z: player.position.z,
+              vx: 0, vy: 0, vz: 0, yaw: player.rotation.y, r: HUMAN_RADIUS,
+              h: CHAR_SPECS[activeCharKey]?.height || 1.83, c: activeCharKey,
+              a: currentName || 'idle', v: -1, dead: isDrowned ? 1 : 0,
+            });
             this.updateRoomUI();
             showToast(`Joined room ${this.roomId}`, 'gold');
             return;
@@ -6175,33 +6227,56 @@
         if (!this.connected) return;
         const k = Math.min(1, dt * 12);
 
-        // Smoothly interpolate remote vehicles driven by other players
+        // Sync ALL server-known vehicles (driven AND recently parked after exit!)
+        const kv = Math.min(1, dt * 16);
         for (const [vid, rv] of this.remoteVehicles) {
-          if (rv.d && rv.d !== this.myId) {
-            const v = vehicles[vid];
-            if (v && v.loaded && !v.vanished && v !== activeVehicle) {
-              v.group.position.x += (rv.x - v.group.position.x) * k;
-              v.group.position.y += (rv.y - v.group.position.y) * k;
-              v.group.position.z += (rv.z - v.group.position.z) * k;
-              let dy = rv.ry - v.group.rotation.y;
-              while (dy > Math.PI) dy -= Math.PI * 2;
-              while (dy < -Math.PI) dy += Math.PI * 2;
-              v.group.rotation.y += dy * k;
-              v.group.rotation.x += (rv.rx - v.group.rotation.x) * k;
-              v.group.rotation.z += (rv.rz - v.group.rotation.z) * k;
-              v.speed = rv.spd || 0;
-              if (v.type === 'air') v.rotorRPM = rv.rpm || 0;
-            }
+          const v = vehicles[vid];
+          if (!v || !v.loaded || v.vanished || v === activeVehicle) continue;
+          // If nobody is driving and it's already parked right there, skip tiny jitter
+          const dx = (rv.x ?? v.group.position.x) - v.group.position.x;
+          const dyPos = (rv.y ?? v.group.position.y) - v.group.position.y;
+          const dz = (rv.z ?? v.group.position.z) - v.group.position.z;
+          const dist2 = dx * dx + dz * dz;
+          if (dist2 > 144) {
+            // Large desync (e.g. just joined room): snap directly to exact server position!
+            v.group.position.set(rv.x, rv.y, rv.z);
+            v.group.rotation.set(rv.rx || 0, rv.ry || 0, rv.rz || 0);
+          } else if (rv.d && rv.d !== this.myId || dist2 > 0.04 || Math.abs(dyPos) > 0.04) {
+            v.group.position.x += dx * kv;
+            v.group.position.y += dyPos * kv;
+            v.group.position.z += dz * kv;
+            let dy = (rv.ry ?? v.group.rotation.y) - v.group.rotation.y;
+            while (dy > Math.PI) dy -= Math.PI * 2;
+            while (dy < -Math.PI) dy += Math.PI * 2;
+            v.group.rotation.y += dy * kv;
+            v.group.rotation.x += ((rv.rx ?? v.group.rotation.x) - v.group.rotation.x) * kv;
+            v.group.rotation.z += ((rv.rz ?? v.group.rotation.z) - v.group.rotation.z) * kv;
           }
+          v.speed = rv.spd || 0;
+          v.engineDead = Boolean(rv.dead);
+          v.sunk = Boolean(rv.sunk);
+          if (v.type === 'air') v.rotorRPM = rv.rpm || 0;
         }
 
-        // If riding as a passenger, stay locked cleanly beside/inside the driver's vehicle
+        // If riding as a passenger, lock cleanly to the passenger seat offset & follow camera
         if (this.passengerVehIdx >= 0) {
           const pv = vehicles[this.passengerVehIdx];
           if (pv && !pv.vanished) {
             player.visible = !pv.hideDriver;
-            player.position.copy(pv.group.position);
+            _tmpQuat.setFromEuler(pv.group.rotation);
+            _tmpSeat.copy(pv.seatOffset || new THREE.Vector3()).add(new THREE.Vector3(pv.hideDriver ? 0 : 0.45, 0, pv.hideDriver ? 0 : -0.45)).applyQuaternion(_tmpQuat);
+            player.position.copy(pv.group.position).add(_tmpSeat);
             player.rotation.copy(pv.group.rotation);
+            if (!pv.hideDriver && pv.anim && actions[pv.anim] && currentName !== pv.anim) {
+              playAnim(pv.anim, 0.12, 'loop', 1.0);
+            }
+            if (orbitPointerId === null) {
+              const tYaw = pv.group.rotation.y + Math.PI;
+              let cd = tYaw - camYaw;
+              while (cd > Math.PI) cd -= Math.PI * 2;
+              while (cd < -Math.PI) cd += Math.PI * 2;
+              camYaw += cd * Math.min(1, dt * 3.5);
+            }
           } else {
             exitVehicle(false);
           }
@@ -6209,9 +6284,13 @@
 
         // Smoothly interpolate & animate remote players
         for (const [id, p] of this.remotePlayers) {
-          p.x += (p.tx - p.x) * k;
-          p.y += (p.ty - p.y) * k;
-          p.z += (p.tz - p.z) * k;
+          if (Math.hypot(p.tx - p.x, p.tz - p.z) > 40) {
+            p.x = p.tx; p.y = p.ty; p.z = p.tz;
+          } else {
+            p.x += (p.tx - p.x) * k;
+            p.y += (p.ty - p.y) * k;
+            p.z += (p.tz - p.z) * k;
+          }
           let dy = p.tyaw - p.yaw;
           while (dy > Math.PI) dy -= Math.PI * 2;
           while (dy < -Math.PI) dy += Math.PI * 2;
