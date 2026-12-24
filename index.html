@@ -1707,6 +1707,277 @@
     }
     .mpc-tip { font-size: 11.5px; color: rgba(255,255,255,0.62); max-width: 340px; }
 
+
+    /* === EXACT GTA V FULL-SCREEN UI + INTRO VIDEO + HUD DRAG EDITOR === */
+    #introVideoScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #introVideoScreen.hidden { display: none !important; }
+    #introVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+    .iv-hud {
+      position: fixed;
+      right: 22px;
+      bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 955;
+    }
+    .iv-status {
+      padding: 6px 12px;
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-radius: 3px;
+    }
+    .iv-btn {
+      padding: 7px 14px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.6);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .iv-btn.ready { background: #fff; color: #000; border-color: #fff; }
+
+    /* Clean uncluttered top bar (keeps bottom-left clear for Netlify badge!) */
+    #pauseBtn { top: 10px !important; right: 10px !important; width: 38px !important; height: 38px !important; }
+    #soundBtn { top: 10px !important; right: 54px !important; width: 38px !important; height: 38px !important; }
+    #raceBtn  { top: 10px !important; right: 98px !important; height: 38px !important; }
+    #mpBtn    { top: 10px !important; right: 184px !important; height: 38px !important; }
+    #charBtn  { top: 10px !important; left: 12px !important; right: auto !important; }
+    .status-pill { top: 12px !important; left: 64px !important; right: auto !important; }
+    #minimapWrap { bottom: 42px !important; left: 12px !important; } /* clears bottom-left Netlify badge */
+
+    /* EXACT GTA V Circular 4-Quadrant Character Switch Wheel */
+    #charWheelOverlay {
+      background: rgba(0, 0, 0, 0.52) !important;
+      backdrop-filter: blur(4px);
+    }
+    .cw-wrap {
+      position: relative !important;
+      width: 264px !important;
+      height: 264px !important;
+      border-radius: 50% !important;
+      display: block !important;
+      overflow: hidden !important;
+      background: #737373 !important;
+      border: 8px solid #1c1c1c !important;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.72) !important;
+      padding: 0 !important;
+      grid-template-columns: none !important;
+    }
+    .cw-slice {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer;
+      transition: filter 0.14s ease !important;
+    }
+    .cw-slice:hover, .cw-slice.active { filter: brightness(1.16); }
+    #cwFranklin {
+      clip-path: polygon(50% 50%, 0% 0%, 100% 0%) !important;
+      background: linear-gradient(180deg, #86efac 0%, #5ea873 100%) !important;
+      justify-content: flex-start !important;
+      padding-top: 12px !important;
+    }
+    #cwMichael {
+      clip-path: polygon(50% 50%, 0% 0%, 0% 100%) !important;
+      background: linear-gradient(90deg, #38bdf8 0%, #5b8da3 100%) !important;
+      align-items: flex-start !important;
+      padding-left: 16px !important;
+    }
+    #cwTrevor {
+      clip-path: polygon(50% 50%, 100% 0%, 100% 100%) !important;
+      background: linear-gradient(270deg, #f97316 0%, #b5824c 100%) !important;
+      align-items: flex-end !important;
+      padding-right: 16px !important;
+    }
+    #cwLocked {
+      clip-path: polygon(50% 50%, 0% 100%, 100% 100%) !important;
+      background: #8a8a8a !important;
+      justify-content: flex-end !important;
+      padding-bottom: 18px !important;
+      pointer-events: none;
+    }
+    .cw-slice img.cw-avatar {
+      width: 62px !important;
+      height: 62px !important;
+      border-radius: 50% !important;
+      object-fit: cover !important;
+      object-position: top center !important;
+      background: rgba(0,0,0,0.18) !important;
+      margin: 0 !important;
+    }
+    .cw-slice span { font-size: 10px !important; font-weight: 800 !important; color: #fff !important; text-shadow: 0 1px 4px rgba(0,0,0,0.8); margin-top: 2px; }
+    .cw-slice small { display: none !important; }
+    .cw-close-hint { display: none !important; }
+
+    /* EXACT GTA V Full-Screen Pause Menu (replaces Vice purple panel!) */
+    #pauseOverlay {
+      background: rgba(8, 10, 12, 0.84) !important;
+      backdrop-filter: blur(8px) !important;
+      padding: 16px 28px 14px !important;
+    }
+    .gta-palms { display: none !important; }
+    .gta-top { border-bottom: none !important; gap: 8px !important; padding-bottom: 0 !important; }
+    .gta-heading {
+      font-family: Georgia, "Times New Roman", serif !important;
+      font-size: 24px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.01em !important;
+      text-transform: none !important;
+    }
+    .gta-profile-box {
+      display: flex; align-items: center; gap: 10px;
+      text-align: right;
+    }
+    .gta-profile-text strong { display: block; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .gta-profile-text span { display: block; font-size: 11px; color: rgba(255,255,255,0.78); }
+    .gta-profile-pic {
+      width: 44px; height: 44px; border-radius: 2px;
+      object-fit: cover; object-position: top center;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+    .gta-tabs {
+      display: grid !important;
+      grid-template-columns: repeat(6, 1fr) !important;
+      gap: 4px !important;
+      width: 100% !important;
+    }
+    .gta-tab {
+      background: rgba(0, 0, 0, 0.72) !important;
+      color: #fff !important;
+      border: none !important;
+      border-top: 2px solid transparent !important;
+      padding: 8px 6px !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      text-align: center !important;
+    }
+    .gta-tab.active {
+      background: #f8fafc !important;
+      color: #09090b !important;
+      border-top-color: #38bdf8 !important;
+    }
+    .gta-body {
+      grid-template-columns: 210px 1fr !important;
+      gap: 6px !important;
+      padding: 10px 0 !important;
+    }
+    .gta-cat-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 4px 0;
+      overflow-y: auto;
+    }
+    .gta-cat-item {
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f1f5f9;
+      background: transparent;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+    }
+    .gta-cat-item.active {
+      background: #f8fafc;
+      color: #09090b;
+    }
+    .gta-list {
+      background: rgba(0, 0, 0, 0.55);
+      padding: 6px 10px !important;
+    }
+    .gta-row {
+      background: transparent !important;
+      border-bottom: 1px solid rgba(255,255,255,0.10) !important;
+      min-height: 34px !important;
+      padding: 6px 10px !important;
+    }
+    .gta-row:hover {
+      background: #f8fafc !important;
+      color: #09090b !important;
+    }
+
+    /* Fullscreen Map container inside GTA V MAP tab */
+    #gtaMapSlot {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.45);
+      overflow: hidden;
+    }
+
+    /* HUD Drag-and-Drop Editor Bar */
+    #hudEditBar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 900;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(10, 12, 16, 0.92);
+      border: 1.5px solid #38bdf8;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+    }
+    #hudEditBar.visible { display: flex; }
+    body.hud-editing #joyZone,
+    body.hud-editing #actions,
+    body.hud-editing #minimapWrap,
+    body.hud-editing #charBtn {
+      outline: 2px dashed #38bdf8 !important;
+      outline-offset: 4px;
+      touch-action: none !important;
+      cursor: move !important;
+    }
+    .gta-foot-btn {
+      background: rgba(0,0,0,0.72) !important;
+      border: 1px solid rgba(255,255,255,0.45) !important;
+    }
+    .gta-foot-btn.resume {
+      background: #f8fafc !important;
+      color: #09090b !important;
+    }
+
   </style>
 
   <script type="importmap">
@@ -1722,6 +1993,24 @@
   <canvas id="c"></canvas>
 
   <!-- Loading Overlay -->
+
+  <!-- GTA V Intro Video Loading Screen (unloads from RAM/cache once finished!) -->
+  <div id="introVideoScreen" aria-label="Loading Game">
+    <video id="introVideo" src="gtafirstscreen.MOV" autoplay playsinline muted preload="auto"></video>
+    <div class="iv-hud">
+      <button id="ivSoundBtn" class="iv-btn" type="button">Sound On</button>
+      <div id="ivStatus" class="iv-status">Loading 0%</div>
+      <button id="ivSkipBtn" class="iv-btn" type="button">Skip</button>
+    </div>
+  </div>
+
+  <!-- Onscreen HUD Drag-and-Drop Editor Bar -->
+  <div id="hudEditBar">
+    <span>Drag controls to move them</span>
+    <button id="hudResetBtn" class="gta-sbtn danger" type="button">Reset</button>
+    <button id="hudSaveBtn" class="gta-sbtn primary" type="button">Save Layout</button>
+  </div>
+
   <div id="loader">
     <div class="spinner"></div>
     <div id="loaderTitle">Entering Coastal World…</div>
@@ -1836,9 +2125,9 @@
 
   <!-- Right Multi-Touch Rounded Action Buttons -->
   <div id="actions">
-    <button id="btnRun"   class="actBtn run">Run<span class="sub">Shift</span></button>
-    <button id="btnJump"  class="actBtn jump">Jump<span class="sub">Space</span></button>
-    <button id="btnPunch" class="actBtn punch">Punch<span class="sub">F</span></button>
+    <button id="btnRun"   class="actBtn run"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M7 21l3-6 2 2 2 4"/><path d="M5 12l4-2 3 2 4-1"/></svg><span>RUN</span><span class="sub">Shift</span></button>
+    <button id="btnJump"  class="actBtn jump"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg><span>JUMP</span><span class="sub">Space</span></button>
+    <button id="btnPunch" class="actBtn punch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V7a2 2 0 0 0-4 0v2"/><path d="M14 9V6a2 2 0 0 0-4 0v3"/><path d="M10 9V7a2 2 0 0 0-4 0v6a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-2a2 2 0 0 0-2-2z"/></svg><span>PUNCH</span><span class="sub">F</span></button>
   </div>
 
   <div id="hint">Move: WASD / Joystick • Run: Shift • Jump: Space • Punch: F • Orbit: Drag • Zoom: Scroll</div>
@@ -1945,33 +2234,40 @@
     <button id="mpcCancelBtn" class="gta-foot-btn" type="button">Cancel</button>
   </div>
 
-  <!-- GTA VI-Style Pause & Full Settings Panel -->
-  <div id="pauseOverlay" role="dialog" aria-label="Pause and Settings">
-    <svg class="gta-palms" viewBox="0 0 260 220" fill="#20092d">
-      <path d="M90 220 C95 160 98 115 92 75 C80 78 60 88 45 102 C55 82 70 68 88 64 C70 55 50 56 35 66 C52 48 75 44 92 52 C88 32 76 18 60 12 C80 12 96 24 102 44 C112 24 128 16 146 18 C128 24 116 38 110 56 C130 48 152 52 168 68 C148 60 128 62 112 72 C128 84 140 100 144 120 C130 102 116 88 104 80 C106 125 106 170 112 220 Z"/>
-      <path d="M195 220 C198 175 200 140 196 112 C185 114 170 122 158 134 C166 118 178 108 192 104 C178 96 164 98 152 106 C166 92 182 90 196 96 C192 80 184 70 172 64 C188 64 200 74 204 90 C212 76 224 68 238 70 C224 76 214 86 210 100 C226 94 242 96 254 110 C240 104 224 106 212 114 C224 124 234 136 238 152 C226 138 216 126 206 120 C208 154 208 188 212 220 Z"/>
-    </svg>
+  <!-- EXACT GTA V Full-Screen Pause Menu -->
+  <div id="pauseOverlay" role="dialog" aria-label="Pause Menu">
     <div class="gta-top">
       <div class="gta-heading-row">
-        <div class="gta-heading">Settings</div>
-        <div id="pauseModeTag" style="font-size:11px;font-weight:800;letter-spacing:0.1em;opacity:0.85;">FREE MODE</div>
+        <div class="gta-heading">Grand Theft Auto V</div>
+        <div class="gta-profile-box">
+          <div class="gta-profile-text">
+            <strong id="pauseCharName">FRANKLIN</strong>
+            <span id="pauseModeTag">FREE MODE</span>
+          </div>
+          <img id="pauseProfilePic" class="gta-profile-pic" src="franklin_avatar.png" alt="Avatar" onerror="this.style.display='none'" />
+        </div>
       </div>
       <div class="gta-tabs">
-        <button class="gta-tab active" data-gtab="display" type="button">Display</button>
-        <button class="gta-tab" data-gtab="audio" type="button">Audio</button>
-        <button class="gta-tab" data-gtab="controls" type="button">Controls</button>
-        <button class="gta-tab" data-gtab="onscreen" type="button">Onscreen</button>
-        <button class="gta-tab" data-gtab="saves" type="button">Saves (3)</button>
+        <button class="gta-tab" data-gtab="map" type="button">Map</button>
+        <button class="gta-tab" data-gtab="stats" type="button">Stats</button>
+        <button class="gta-tab active" data-gtab="display" type="button">Settings</button>
+        <button class="gta-tab" data-gtab="saves" type="button">Game</button>
+        <button class="gta-tab" data-gtab="online" type="button">Online</button>
+        <button class="gta-tab" data-gtab="onscreen" type="button">Controls</button>
       </div>
     </div>
     <div class="gta-body">
-      <div id="gtaList" class="gta-list"></div>
-      <div class="gta-desc-pane">
-        <div id="gtaDescTitle" class="gta-desc-title">Graphics Quality</div>
-        <div id="gtaDescText" class="gta-desc-text">Defaults automatically to your device specs. Customize display, audio, controls, onscreen layout, or save up to 3 Free Mode states.</div>
+      <div id="gtaCatCol" class="gta-cat-col">
+        <button class="gta-cat-item active" data-cat="display" type="button">Display &amp; Graphics</button>
+        <button class="gta-cat-item" data-cat="audio" type="button">Audio</button>
+        <button class="gta-cat-item" data-cat="controls" type="button">Camera &amp; Controls</button>
+        <button class="gta-cat-item" data-cat="onscreen" type="button">Onscreen HUD</button>
+        <button class="gta-cat-item" data-cat="saves" type="button">Save / Load (3)</button>
       </div>
+      <div id="gtaList" class="gta-list"></div>
     </div>
     <div class="gta-footer">
+      <button id="gtaEditHudBtn" class="gta-foot-btn" type="button">Edit Controls</button>
       <button id="gtaResetBtn" class="gta-foot-btn" type="button">Reset Defaults</button>
       <button id="gtaResumeBtn" class="gta-foot-btn resume" type="button">Resume</button>
     </div>
@@ -1994,6 +2290,8 @@
     const btnPunch    = document.getElementById('btnPunch');
 
     function setProgress(pct, msg) {
+      const ivS = document.getElementById('ivStatus'); if (ivS) ivS.textContent = pct >= 100 ? 'Ready!' : `Loading ${pct}%`;
+      const ivSkip = document.getElementById('ivSkipBtn'); if (ivSkip && pct >= 100) ivSkip.classList.add('ready');
       barFill.style.width = `${Math.max(5, Math.min(100, pct))}%`;
       loaderSub.textContent = msg;
     }
@@ -7860,8 +8158,162 @@
         else openPauseMenu(currentPauseTab);
       }
     });
-    applySettings();
 
+    // === INTRO VIDEO LOADER & FULL CACHE/MEMORY CLEANUP ===
+    (function setupIntroVideo() {
+      const scr = document.getElementById('introVideoScreen');
+      const vid = document.getElementById('introVideo');
+      const skipBtn = document.getElementById('ivSkipBtn');
+      const sndBtn = document.getElementById('ivSoundBtn');
+      if (!scr || !vid) return;
+      let cleaned = false;
+      function finishIntro() {
+        if (cleaned) return;
+        cleaned = true;
+        try {
+          vid.pause();
+          vid.removeAttribute('src');
+          vid.load(); // frees decoded video frames & cache buffer immediately!
+          vid.remove();
+        } catch (_) {}
+        scr.classList.add('hidden');
+        scr.remove();
+        if (typeof openModeOverlay === 'function' && !mp.modeChosen) openModeOverlay();
+      }
+      vid.addEventListener('ended', finishIntro);
+      vid.addEventListener('error', finishIntro);
+      if (skipBtn) skipBtn.addEventListener('click', finishIntro);
+      if (sndBtn) sndBtn.addEventListener('click', () => {
+        vid.muted = !vid.muted;
+        sndBtn.textContent = vid.muted ? 'Sound On' : 'Mute';
+      });
+      // Safety fallback if video file isn't uploaded yet
+      setTimeout(() => { if (!cleaned && vid.readyState === 0) finishIntro(); }, 3800);
+    })();
+
+    // === DRAG-AND-DROP ONSCREEN HUD LAYOUT EDITOR (PERSISTS IN localStorage) ===
+    const HUD_LAYOUT_KEY = 'gtav_hud_layout_v1';
+    const HUD_DRAG_IDS = ['joyZone', 'actions', 'minimapWrap', 'charBtn'];
+    function loadHudLayout() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(HUD_LAYOUT_KEY) || '{}');
+        for (const id of HUD_DRAG_IDS) {
+          const el = document.getElementById(id);
+          const pos = saved[id];
+          if (el && pos && typeof pos.x === 'number' && typeof pos.y === 'number') {
+            el.style.left = pos.x + 'px';
+            el.style.top = pos.y + 'px';
+            el.style.right = 'auto';
+            el.style.bottom = 'auto';
+          }
+        }
+      } catch (_) {}
+    }
+    loadHudLayout();
+
+    let hudEditing = false;
+    function enableHudEdit(on) {
+      hudEditing = on;
+      document.body.classList.toggle('hud-editing', on);
+      document.getElementById('hudEditBar')?.classList.toggle('visible', on);
+      if (on) closePauseMenu();
+    }
+    for (const id of HUD_DRAG_IDS) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      let dragOffX = 0, dragOffY = 0, dragging = false;
+      el.addEventListener('pointerdown', (e) => {
+        if (!hudEditing) return;
+        e.preventDefault(); e.stopPropagation();
+        dragging = true;
+        const r = el.getBoundingClientRect();
+        dragOffX = e.clientX - r.left;
+        dragOffY = e.clientY - r.top;
+        el.setPointerCapture?.(e.pointerId);
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!hudEditing || !dragging) return;
+        e.preventDefault();
+        const x = Math.max(4, Math.min(window.innerWidth - 48, e.clientX - dragOffX));
+        const y = Math.max(4, Math.min(window.innerHeight - 48, e.clientY - dragOffY));
+        el.style.left = x + 'px'; el.style.top = y + 'px';
+        el.style.right = 'auto'; el.style.bottom = 'auto';
+      });
+      el.addEventListener('pointerup', () => { dragging = false; });
+      el.addEventListener('pointercancel', () => { dragging = false; });
+    }
+    document.getElementById('gtaEditHudBtn')?.addEventListener('click', () => enableHudEdit(true));
+    document.getElementById('hudSaveBtn')?.addEventListener('click', () => {
+      const out = {};
+      for (const id of HUD_DRAG_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        out[id] = { x: Math.round(r.left), y: Math.round(r.top) };
+      }
+      try { localStorage.setItem(HUD_LAYOUT_KEY, JSON.stringify(out)); } catch (_) {}
+      enableHudEdit(false);
+      showToast('HUD layout saved!', 'gold');
+    });
+    document.getElementById('hudResetBtn')?.addEventListener('click', () => {
+      try { localStorage.removeItem(HUD_LAYOUT_KEY); } catch (_) {}
+      for (const id of HUD_DRAG_IDS) {
+        const el = document.getElementById(id);
+        if (el) { el.style.left = ''; el.style.top = ''; el.style.right = ''; el.style.bottom = ''; }
+      }
+      enableHudEdit(false);
+      showToast('HUD layout reset', '');
+    });
+
+    // Wire left category column & profile pic inside GTA V Pause Menu
+    document.querySelectorAll('.gta-cat-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.gta-cat-item').forEach((b) => b.classList.toggle('active', b === btn));
+        renderPauseTab(btn.dataset.cat);
+      });
+    });
+    const origRenderPauseTab = renderPauseTab;
+    renderPauseTab = function(tab) {
+      const pName = document.getElementById('pauseCharName');
+      const pPic = document.getElementById('pauseProfilePic');
+      if (pName) pName.textContent = (activeCharKey || 'franklin').toUpperCase();
+      if (pPic) { pPic.src = (activeCharKey || 'franklin') + '_avatar.png'; pPic.style.display = 'block'; }
+      if (tab === 'map') {
+        closePauseMenu();
+        document.getElementById('fullMapModal')?.classList.add('visible');
+        return;
+      }
+      if (tab === 'online') {
+        closePauseMenu();
+        if (mp && mp.connected) document.getElementById('mpPanel')?.classList.add('visible');
+        else if (typeof openModeOverlay === 'function') openModeOverlay();
+        return;
+      }
+      if (tab === 'stats') {
+        document.querySelectorAll('.gta-tab').forEach((t) => t.classList.toggle('active', t.dataset.gtab === 'stats'));
+        gtaList.innerHTML = '';
+        const rows = [
+          ['Character', (activeCharKey || 'franklin').toUpperCase()],
+          ['Health', `${Math.round(health)} / 100`],
+          ['Armor', `${Math.round(armor)} / 100`],
+          ['Stamina', `${Math.round(stamina)} / 100`],
+          ['Oxygen', `${Math.round(oxygen)} / 100`],
+          ['Cash', `$${typeof cash !== 'undefined' ? cash : 0}`],
+          ['Mode', (mp && mp.connected) ? `Online (${mp.roomId})` : 'Free Mode'],
+        ];
+        for (const [k, v] of rows) {
+          const r = document.createElement('div');
+          r.className = 'gta-row';
+          r.innerHTML = `<span>${k}</span><span class="gta-row-val" style="min-width:120px;">${v}</span>`;
+          gtaList.appendChild(r);
+        }
+        return;
+      }
+      document.querySelectorAll('.gta-cat-item').forEach((b) => b.classList.toggle('active', b.dataset.cat === tab));
+      origRenderPauseTab(tab);
+    };
+
+    applySettings();
     animate();
   </script>
 </body>
