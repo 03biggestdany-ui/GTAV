@@ -2290,7 +2290,7 @@
     // =========================================================================
     // 5. FRANKLIN CHARACTER (Real 1.83m scale, grounded on the beach!)
     // =========================================================================
-    const MODEL_DIR = './gtavmodels/';
+    const MODEL_DIR = './';
     const CHAR_FILE = MODEL_DIR + 'rig_afb3a768ef38e813019573c3e75c6ac0.fbx';
     const ANIM_CONFIG = {
       idle:   { file: 'Idle.fbx', trim: null },
@@ -2722,7 +2722,7 @@
           charBtn.classList.remove('loading');
           charBtn.textContent = CHAR_SPECS[activeCharKey].label;
         }
-        console.warn(`${CHAR_SPECS[nextKey].name} load failed: place ${CHAR_SPECS[nextKey].file} inside gtavmodels/.`);
+        console.warn(`${CHAR_SPECS[nextKey].name} load failed: place ${CHAR_SPECS[nextKey].file} inside root folder/.`);
       } finally {
         charSwapBusy = false;
       }
@@ -2762,7 +2762,7 @@
           charBtn.classList.remove('loading');
           charBtn.textContent = CHAR_SPECS[activeCharKey].label;
         }
-        console.warn(`${CHAR_SPECS[targetKey].name} load failed: place ${CHAR_SPECS[targetKey].file} inside gtavmodels/.`);
+        console.warn(`${CHAR_SPECS[targetKey].name} load failed: place ${CHAR_SPECS[targetKey].file} inside root folder/.`);
         showToast(`Missing ${CHAR_SPECS[targetKey].file}`, 'red');
       } finally {
         charSwapBusy = false;
@@ -2821,7 +2821,7 @@
       } catch (err) {
         console.error('Init error:', err);
         loaderTitle.textContent = 'Character load error';
-        setProgress(100, err && err.message ? err.message : 'Place rig_afb3a768ef38e813019573c3e75c6ac0.fbx inside gtavmodels/ and reload.');
+        setProgress(100, err && err.message ? err.message : 'Place rig_afb3a768ef38e813019573c3e75c6ac0.fbx inside root folder/ and reload.');
       }
     }
 
@@ -2916,7 +2916,7 @@
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
     // =========================================================================
-    // 6.5 BULLETPROOF iOS WEB AUDIO ENGINE (Exact 6 MP3 files in ./gtavmodels/)
+    // 6.5 BULLETPROOF iOS WEB AUDIO ENGINE (Exact 6 MP3 files in ./root folder/)
     // =========================================================================
     const AUDIO_FILES = {
       waves:       MODEL_DIR + 'ocean_waves.mp3',
