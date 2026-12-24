@@ -1256,6 +1256,29 @@
     #pvpRacePrompt.visible { display: flex; }
     #pvpRacePromptMsg { font-size: 12.5px; font-weight: 700; }
 
+
+    #idleWarnBanner {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 48;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.9);
+      background: rgba(120, 53, 15, 0.94);
+      color: #fef3c7;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-align: center;
+      display: none;
+      pointer-events: none;
+      max-width: calc(100vw - 28px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+    }
+    #idleWarnBanner.visible { display: block; }
+
   </style>
 
   <script type="importmap">
@@ -1321,6 +1344,7 @@
 
   <div id="cpTag">0 m</div>
   <div id="toastBanner"></div>
+  <div id="idleWarnBanner"></div>
 
   <!-- GTA Radial Character Switch Wheel -->
   <div id="charWheelOverlay" role="dialog" aria-label="Character Switch Wheel">
@@ -2494,6 +2518,12 @@
       isSwimming = false;
       oneShotActive = false;
       oneShotBlendOutStarted = false;
+      if (typeof mp !== 'undefined') {
+        if (mp.passengerVehIdx >= 0 || activeVehicle) mp.send({ t: 'v_exit' });
+        mp.passengerVehIdx = -1;
+        mp.hitFlash = 0;
+        if (mp.connected) mp.send({ t: 'u', respawn: 1, x: spawnX, y: getSandHeightJS(spawnX, spawnZ), z: spawnZ, vx: 0, vy: 0, vz: 0, yaw: Math.PI * 0.85, hp: 100, dead: 0, v: -1 });
+      }
       if (activeVehicle) {
         activeVehicle.speed = 0;
         activeVehicle.latVel = 0;
@@ -4115,7 +4145,7 @@
       return clampWorldXZ(rx, rz, Math.max(a.halfW, 0.5));
     }
 
-    function enterVehicle(v, bypassMp = false) {
+    function enterVehicle(v, bypassMp = false, preserveMotion = false) {
       if (!v || !v.loaded || v.vanished || isDrowned || (v.sunk && v.waterDepth > 0.55)) return;
       if (!bypassMp && typeof mp !== 'undefined' && mp.connected) {
         if (mp.isVehicleOccupiedByOther(v.vehIdx)) {
@@ -4136,10 +4166,14 @@
       nearbyVehicle = null;
       isSwimming = false;
       oneShotActive = false;
-      vehSpeed = 0;
-      v.speed = 0;
-      v.latVel = 0;
-      if (!v.engineDead && !v.sunk) {
+      if (!preserveMotion) {
+        vehSpeed = 0;
+        v.speed = 0;
+        v.latVel = 0;
+      } else {
+        vehSpeed = v.speed || 0;
+      }
+      if (!preserveMotion && !v.engineDead && !v.sunk) {
         const startMap = { atv: ['atvStart', 1.1], jetski: ['jetskiStart', 1.1], jeep: ['jeepStart', 1.35], lambo: ['lamboStart', 1.4] };
         const sm = startMap[v.id];
         if (sm) {
@@ -4170,12 +4204,29 @@
         player.visible = true;
         if (pv) {
           const cyP = Math.cos(pv.group.rotation.y), syP = Math.sin(pv.group.rotation.y);
-          player.position.x = pv.group.position.x + cyP * (pv.halfW + 1.0);
-          player.position.z = pv.group.position.z - syP * (pv.halfW + 1.0);
-          player.position.y = getSandHeightJS(player.position.x, player.position.z);
+          const [exX, exZ] = clampWorldXZ(pv.group.position.x + cyP * (pv.halfW + 1.0), pv.group.position.z - syP * (pv.halfW + 1.0), 0.5);
+          player.position.x = exX;
+          player.position.z = exZ;
+          const gP = getSandHeightJS(exX, exZ);
+          const wsP = Math.max(-0.22, env.tideShiftInland * 0.048);
+          const wdP = Math.max(0, wsP - gP);
+          if (wdP >= SWIM_ENTER_DEPTH) {
+            isSwimming = true;
+            player.position.y = Math.max(gP + 0.05, wsP - 0.99);
+            btnJump.classList.add('disabled');
+            btnPunch.classList.add('disabled');
+            if (actions.swim) playAnim('swim', 0.15, 'loop', 1.0);
+          } else {
+            isSwimming = false;
+            player.position.y = gP;
+            btnJump.classList.remove('disabled');
+            btnPunch.classList.remove('disabled');
+            if (actions.idle) playAnim('idle', 0.15, 'loop', 1.0);
+          }
         }
+        vel.set(0, 0, 0);
         vehBtn.classList.remove('in-veh', 'visible');
-        document.body.classList.remove('driving');
+        document.body.classList.remove('driving', 'flying');
         return;
       }
       if (!activeVehicle) return;
@@ -4189,7 +4240,7 @@
           vs: {
             x: v.group.position.x, y: v.group.position.y, z: v.group.position.z,
             rx: v.group.rotation.x, ry: v.group.rotation.y, rz: v.group.rotation.z,
-            spd: 0, dead: v.engineDead ? 1 : 0, sunk: v.sunk ? 1 : 0, rpm: v.rotorRPM || 0,
+            spd: v.speed || 0, dead: v.engineDead ? 1 : 0, sunk: v.sunk ? 1 : 0, rpm: v.rotorRPM || 0,
             ms: (v.id === 'jeep' || v.id === 'heli') ? 4 : 2,
           },
         });
@@ -4247,7 +4298,7 @@
 
     function toggleVehicle() {
       if (isDrowned) return;
-      if (activeVehicle) exitVehicle();
+      if (activeVehicle || (typeof mp !== 'undefined' && mp.passengerVehIdx >= 0)) exitVehicle();
       else if (nearbyVehicle) enterVehicle(nearbyVehicle);
     }
     if (vehBtn) {
@@ -4334,9 +4385,10 @@
         }
       }
 
-      // --- ON-FOOT MOVEMENT & SWIMMING (ONLY when NOT driving!) ---
+      // --- ON-FOOT MOVEMENT & SWIMMING (ONLY when NOT driving AND NOT riding passenger!) ---
+      const isPassengerNow = (typeof mp !== 'undefined' && mp.passengerVehIdx >= 0);
       let idleInDeep = false;
-      if (!activeVehicle) {
+      if (!activeVehicle && !isPassengerNow) {
         if (!isDrowned) {
           if (!isSwimming && waterDepth >= SWIM_ENTER_DEPTH) {
             isSwimming = true;
@@ -4454,6 +4506,19 @@
       // --- UPDATE ALL VEHICLES (Momentum Coasting, Ground slope, Wave bobbing, Flooding & Sinking) ---
       for (const v of vehicles) {
         if (!v.loaded) continue;
+        // SINGLE SOURCE OF TRUTH: if another player is driving this vehicle, skip local
+        // coasting/gravity/tilt physics so mp.tick() never fights this loop (fixes lift shake!)
+        const drivenByOther = (typeof mp !== 'undefined' && mp.connected && mp.isVehicleOccupiedByOther(v.vehIdx));
+        if (drivenByOther) {
+          if (v.type === 'air') {
+            v.rotorRPM = THREE.MathUtils.lerp(v.rotorRPM || 0, 1.0, Math.min(1, dt * 2.0));
+            if (v.rotorSpinGroup) v.rotorSpinGroup.rotation.y += v.rotorRPM * 24.0 * dt;
+            if (v.tailRotor) v.tailRotor.rotation.x += v.rotorRPM * 38.0 * dt;
+            if (v.blurMat) v.blurMat.opacity = Math.max(0, (v.rotorRPM - 0.52) * 0.62);
+            if (v.strobeMesh) v.strobeMesh.visible = Math.sin(uniforms.uTime.value * 9.0) > 0.65;
+          }
+          continue;
+        }
         if (v !== activeVehicle && (Math.abs(v.speed) > 0.04 || Math.abs(v.latVel) > 0.04)) {
           const fX = Math.sin(v.group.rotation.y), fZ = Math.cos(v.group.rotation.y);
           const rX = Math.cos(v.group.rotation.y), rZ = -Math.sin(v.group.rotation.y);
@@ -4800,6 +4865,12 @@
         vehDmgTrack.classList.toggle('visible', showDmg);
         const _dmgPct = `${Math.round(v.waterDamage)}%`;
         if (vehDmgFill.style.width !== _dmgPct) vehDmgFill.style.width = _dmgPct;
+      } else if (isPassengerNow) {
+        // Passenger stays locked to the vehicle (prevents camera shake & collision fight!)
+        vehBtn.classList.add('visible', 'in-veh');
+        vehBtn.textContent = 'Exit Ride';
+        if (vehBtnAlt) vehBtnAlt.classList.remove('visible');
+        document.body.classList.add('driving');
       } else {
         // On foot: open sea swimming up to +145m offshore + SOLID vehicle collision
         let nextX = player.position.x + vel.x * dt;
@@ -4873,7 +4944,7 @@
       // Ground Franklin on sand / float on moving waves (when on foot)
       const finalGroundY = getSandHeightJS(player.position.x, player.position.z);
       const finalWaterDepth = Math.max(0, waterSurfaceY - finalGroundY);
-      if (!activeVehicle) {
+      if (!activeVehicle && !isPassengerNow) {
         const waveBob = getWaveHeightJS(player.position.x, player.position.z);
         const targetY = isSwimming
           ? Math.max(finalGroundY + 0.05, waterSurfaceY - 0.99 + waveBob - sinkOffset)
@@ -4920,7 +4991,7 @@
       const cz = camTarget.z + Math.cos(effYaw) * Math.cos(camPitch) * effDist;
       const minCamY = Math.max(getSandHeightJS(cx, cz), waterSurfaceY) + 0.8;
       desiredCamPos.set(cx, Math.max(cy, minCamY), cz);
-      camera.position.lerp(desiredCamPos, Math.min(1, dt * 10));
+      camera.position.lerp(desiredCamPos, 1 - Math.exp(-dt * (camVeh ? 14 : 10)));
       camera.lookAt(camTarget);
 
       // Passive stamina recovery when standing still/driving + GTA V style health regen on land
@@ -6090,6 +6161,17 @@
         this.myId = null;
         this.roomId = null;
         this.passengerVehIdx = -1;
+        pendingRideReq = null;
+        pendingPvpReq = null;
+        this.pvpRace = { active: false, oppId: null, oppName: '', stake: 200, x: 0, z: 0, radius: 7.5 };
+        if (ridePrompt) ridePrompt.classList.remove('visible');
+        document.getElementById('idleWarnBanner')?.classList.remove('visible');
+        document.getElementById('pvpRacePrompt')?.classList.remove('visible');
+        document.getElementById('playerActionMenu')?.classList.remove('visible');
+        if (!activeVehicle) {
+          player.visible = true;
+          document.body.classList.remove('driving', 'flying');
+        }
         if (backToFree) {
           this.setCharLock(false);
           if (mpBtn) mpBtn.classList.remove('online');
@@ -6255,6 +6337,19 @@
             showToast(m.msg || 'Room error', 'red');
             return;
           }
+          if (m.t === 'idle_warn') {
+            const iw = document.getElementById('idleWarnBanner');
+            if (iw) {
+              iw.textContent = `Room inactive — move within ${m.secsLeft}s to keep it open`;
+              iw.classList.add('visible');
+            }
+            return;
+          }
+          if (m.t === 'idle_cancel') {
+            const iw = document.getElementById('idleWarnBanner');
+            if (iw) iw.classList.remove('visible');
+            return;
+          }
           if (m.t === 'init') {
             this.myId = m.id;
             this.roomId = m.roomId;
@@ -6322,6 +6417,9 @@
             return;
           }
           if (m.t === 'v_deny') {
+            if (activeVehicle && activeVehicle.vehIdx === m.v) {
+              exitVehicle(true);
+            }
             showToast(m.msg || 'Action denied', 'red');
             return;
           }
@@ -6348,7 +6446,16 @@
           }
           if (m.t === 'ride_res') {
             if (m.ok) {
+              if (isDrowned) {
+                this.send({ t: 'v_exit' });
+                return;
+              }
               this.passengerVehIdx = m.v;
+              pendingRideReq = null;
+              if (ridePrompt) ridePrompt.classList.remove('visible');
+              vehBtn.classList.add('visible', 'in-veh');
+              vehBtn.textContent = 'Exit Ride';
+              if (vehBtnAlt) vehBtnAlt.classList.remove('visible');
               showToast('Ride accepted!', 'gold');
             } else {
               showToast(m.msg || 'Ride declined', 'red');
@@ -6359,7 +6466,8 @@
             const v = vehicles[m.v];
             this.passengerVehIdx = -1;
             if (v && !isDrowned) {
-              enterVehicle(v, true);
+              if (typeof m.spd === 'number') v.speed = m.spd;
+              enterVehicle(v, true, true);
               showToast("Driver left — you're driving now!", 'gold');
             }
             return;
@@ -6401,23 +6509,46 @@
 
       tick(dt) {
         if (!this.connected) return;
-        const k = Math.min(1, dt * 12);
+        const k = 1 - Math.exp(-dt * 12);
 
-        // Sync ALL server-known vehicles (driven AND recently parked after exit!)
-        const kv = Math.min(1, dt * 16);
+        // Sync ALL server-known vehicles with velocity dead-reckoning (eliminates 10 Hz lift surge/shake!)
+        const kv = 1 - Math.exp(-dt * 14);
         for (const [vid, rv] of this.remoteVehicles) {
           const v = vehicles[vid];
           if (!v || !v.loaded || v.vanished || v === activeVehicle) continue;
-          // If nobody is driving and it's already parked right there, skip tiny jitter
-          const dx = (rv.x ?? v.group.position.x) - v.group.position.x;
-          const dyPos = (rv.y ?? v.group.position.y) - v.group.position.y;
-          const dz = (rv.z ?? v.group.position.z) - v.group.position.z;
+          const isDrivenByOther = Boolean(rv.d && rv.d !== this.myId);
+          // Track packet velocity when a new server transform arrives
+          if (rv._lastRx !== rv.x || rv._lastRy !== rv.y || rv._lastRz !== rv.z) {
+            const pNow = performance.now();
+            if (rv._lastAt > 0) {
+              const pdt = Math.max(0.05, Math.min(0.4, (pNow - rv._lastAt) / 1000));
+              const nvx = (rv.x - rv._lastRx) / pdt;
+              const nvy = (rv.y - rv._lastRy) / pdt;
+              const nvz = (rv.z - rv._lastRz) / pdt;
+              if (Math.hypot(nvx, nvz) < 65) {
+                rv._vx = (rv._vx || 0) * 0.35 + nvx * 0.65;
+                rv._vy = (rv._vy || 0) * 0.35 + nvy * 0.65;
+                rv._vz = (rv._vz || 0) * 0.35 + nvz * 0.65;
+              } else {
+                rv._vx = 0; rv._vy = 0; rv._vz = 0;
+              }
+            }
+            rv._lastRx = rv.x; rv._lastRy = rv.y; rv._lastRz = rv.z;
+            rv._lastAt = pNow;
+          }
+          const age = rv._lastAt > 0 ? Math.min(0.14, (performance.now() - rv._lastAt) / 1000) : 0;
+          const tx = (rv.x ?? v.group.position.x) + (isDrivenByOther ? (rv._vx || 0) * age : 0);
+          const ty = (rv.y ?? v.group.position.y) + (isDrivenByOther ? (rv._vy || 0) * age : 0);
+          const tz = (rv.z ?? v.group.position.z) + (isDrivenByOther ? (rv._vz || 0) * age : 0);
+          const dx = tx - v.group.position.x;
+          const dyPos = ty - v.group.position.y;
+          const dz = tz - v.group.position.z;
           const dist2 = dx * dx + dz * dz;
           if (dist2 > 144) {
-            // Large desync (e.g. just joined room): snap directly to exact server position!
             v.group.position.set(rv.x, rv.y, rv.z);
             v.group.rotation.set(rv.rx || 0, rv.ry || 0, rv.rz || 0);
-          } else if (rv.d && rv.d !== this.myId || dist2 > 0.04 || Math.abs(dyPos) > 0.04) {
+            rv._vx = 0; rv._vy = 0; rv._vz = 0;
+          } else if (isDrivenByOther || dist2 > 0.04 || Math.abs(dyPos) > 0.04) {
             v.group.position.x += dx * kv;
             v.group.position.y += dyPos * kv;
             v.group.position.z += dz * kv;
@@ -6454,7 +6585,7 @@
               let cd = tYaw - camYaw;
               while (cd > Math.PI) cd -= Math.PI * 2;
               while (cd < -Math.PI) cd += Math.PI * 2;
-              camYaw += cd * Math.min(1, dt * 3.5);
+              camYaw += cd * (1 - Math.exp(-dt * 3.5));
             }
           } else {
             exitVehicle(false);
@@ -6477,10 +6608,21 @@
 
           const vis = remoteMeshes.get(id);
           if (!vis) continue;
-          const hiddenInCar = p.v >= 0 && vehicles[p.v] && vehicles[p.v].hideDriver;
+          const rvMesh = (p.v >= 0) ? vehicles[p.v] : null;
+          const hiddenInCar = Boolean(rvMesh && rvMesh.hideDriver);
           vis.group.visible = !hiddenInCar;
-          vis.group.position.set(p.x, p.y, p.z);
-          vis.group.rotation.y = p.yaw;
+          if (rvMesh && !hiddenInCar) {
+            _tmpQuat.setFromEuler(rvMesh.group.rotation);
+            const rOff = (p.s >= 1)
+              ? (rvMesh.id === 'atv' ? _pOffVec.set(0, 0.05, -0.58) : (rvMesh.id === 'jetski' ? _pOffVec.set(0, 0.14, -0.68) : _pOffVec.set(0, 0, 0)))
+              : _pOffVec.set(0, 0, 0);
+            _tmpSeat.copy(rvMesh.seatOffset || _zeroVec).add(rOff).applyQuaternion(_tmpQuat);
+            vis.group.position.copy(rvMesh.group.position).add(_tmpSeat);
+            vis.group.rotation.copy(rvMesh.group.rotation);
+          } else {
+            vis.group.position.set(p.x, p.y, p.z);
+            vis.group.rotation.set(0, p.yaw, 0);
+          }
 
           if (vis.nameSp && vis.nameSp.userData) {
             const curHp = Math.round(p.hp ?? 100);
@@ -6730,10 +6872,14 @@
         showToast('Switched to Free Mode', '');
       });
     }
+    let lastRideReqAt = 0;
     if (vehBtnAlt) {
       vehBtnAlt.addEventListener('pointerdown', (e) => {
         e.preventDefault(); e.stopPropagation();
+        const nowMs = performance.now();
+        if (nowMs - lastRideReqAt < 2500) return;
         if (nearbyVehicle && mp.connected) {
+          lastRideReqAt = nowMs;
           mp.send({ t: 'ride_req', v: nearbyVehicle.vehIdx });
           showToast('Ride request sent…', '');
         }
