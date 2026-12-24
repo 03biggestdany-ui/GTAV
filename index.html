@@ -1183,6 +1183,79 @@
       }
     }
 
+
+    .mpp-players {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 6px;
+    }
+    .mpp-prow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 5px 8px;
+      border-radius: 10px;
+    }
+    .mpp-prow button {
+      border: 1px solid rgba(244, 114, 182, 0.78);
+      background: rgba(131, 24, 67, 0.85);
+      color: #fdf2f8;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    #playerActionMenu {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 44;
+      width: min(250px, calc(100vw - 32px));
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(244, 114, 182, 0.6);
+      background: rgba(10, 18, 32, 0.96);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+      color: #f8fafc;
+    }
+    #playerActionMenu.visible { display: flex; }
+    #pamName { font-size: 14px; font-weight: 800; }
+    #pamHp { font-size: 11px; color: #94a3b8; margin-top: -4px; }
+    #pvpRacePrompt {
+      position: fixed;
+      top: 168px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 43;
+      width: min(295px, calc(100vw - 28px));
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(244, 114, 182, 0.78);
+      background: rgba(20, 10, 26, 0.96);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+      color: #fdf2f8;
+    }
+    #pvpRacePrompt.visible { display: flex; }
+    #pvpRacePromptMsg { font-size: 12.5px; font-weight: 700; }
+
   </style>
 
   <script type="importmap">
@@ -1339,6 +1412,7 @@
     <div class="mpp-title">Online Room</div>
     <div id="mppCode" class="mpp-code">--------</div>
     <div id="mppStat" class="mpp-stat">1/5 players</div>
+    <div id="mppPlayers" class="mpp-players"></div>
     <button id="mppCopyBtn" class="mode-btn subtle" type="button">Copy Room Code</button>
     <button id="mppLeaveBtn" class="mode-btn subtle" type="button">Switch to Free Mode</button>
   </div>
@@ -1375,6 +1449,22 @@
         <button id="btnMpCreateRoom" class="mode-btn subtle" type="button">Create Private Room</button>
         <div id="mpErrText" class="mp-err"></div>
       </div>
+    </div>
+  </div>
+
+
+  <div id="playerActionMenu" role="dialog" aria-label="Player Actions">
+    <div id="pamName">Player</div>
+    <div id="pamHp">HP 100/100</div>
+    <button id="pamRaceBtn" class="mode-btn online" type="button" style="padding:10px;font-size:12.5px;">Challenge to Race ($200)</button>
+    <button id="pamCloseBtn" class="mode-btn subtle" type="button">Close</button>
+  </div>
+
+  <div id="pvpRacePrompt" role="dialog" aria-label="PvP Race Request">
+    <div id="pvpRacePromptMsg">Player challenged you to a $200 race</div>
+    <div class="rp-btns">
+      <button id="pvpYesBtn" class="rp-btn yes" type="button">Accept</button>
+      <button id="pvpNoBtn" class="rp-btn no" type="button">Decline</button>
     </div>
   </div>
 
@@ -2388,6 +2478,9 @@
       wastedTimer1 = setTimeout(() => {
         if (isDrowned) drownOverlay.classList.add('slam');
       }, 2340);
+      if (typeof mp !== 'undefined' && mp.pvpRace && mp.pvpRace.active) {
+        mp.forfeitPvpRace('You got Wasted!');
+      }
       // Reveal Respawn button smoothly as sub-bass tail fades @ 4.60s
       wastedTimer2 = setTimeout(() => {
         if (isDrowned) drownOverlay.classList.add('can-respawn');
@@ -2913,9 +3006,12 @@
       playAnim('jump', 0.16, 'once', 1.0);
     }
     function triggerPunch() {
-      if (activeVehicle || isSwimming || isDrowned || !actions.punch || (oneShotActive && currentName === 'punch')) return;
+      if (activeVehicle || isSwimming || isDrowned || (typeof mp !== 'undefined' && mp.passengerVehIdx >= 0) || !actions.punch || (oneShotActive && currentName === 'punch')) return;
       flashBtn(btnPunch);
       playAnim('punch', 0.16, 'once', 1.0);
+      if (typeof mp !== 'undefined' && mp.connected) {
+        mp.checkPunchHit();
+      }
     }
     btnRun.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
@@ -4770,7 +4866,9 @@
       swimFill.style.width = `${Math.max(0, Math.min(100, oxygen)).toFixed(1)}%`;
       swimLabel.textContent = (activeVehicle && activeVehicle.sunk) || idleInDeep ? 'DROWNING' : 'OXYGEN';
       swimMeta.textContent = isSwimming || (activeVehicle && activeVehicle.sunk) ? `${Math.round(oxygen)}% • ${waterDepth.toFixed(1)} m` : `${Math.round(oxygen)}%`;
-      drownVignette.style.opacity = isDrowned ? '0.92' : (oxygen < 35 ? String(((35 - oxygen) / 35) * 0.78) : '0');
+      const dmgFlash = (typeof mp !== 'undefined' && mp.hitFlash > 0) ? mp.hitFlash : 0;
+      if (typeof mp !== 'undefined' && mp.hitFlash > 0) mp.hitFlash = Math.max(0, mp.hitFlash - dt * 2.4);
+      drownVignette.style.opacity = isDrowned ? '0.92' : String(Math.max(oxygen < 35 ? ((35 - oxygen) / 35) * 0.78 : 0, dmgFlash));
 
       // Ground Franklin on sand / float on moving waves (when on foot)
       const finalGroundY = getSandHeightJS(player.position.x, player.position.z);
@@ -4805,9 +4903,16 @@
       // Rain & snow around player
       updatePrecipitation(dt, uniforms.uTime.value);
 
+      // Sync remote players, vehicles & passenger seat BEFORE camera update (zero shake on Android!)
+      if (typeof mp !== 'undefined') mp.tick(dt);
+      const camVeh = activeVehicle || ((typeof mp !== 'undefined' && mp.passengerVehIdx >= 0) ? vehicles[mp.passengerVehIdx] : null);
       // Smooth orbit camera kept safely above sand & water
-      camTarget.set(player.position.x, player.position.y + (activeVehicle ? (activeVehicle.id === 'jeep' ? 1.1 : (activeVehicle.id === 'lambo' ? 0.85 : 1.05)) : (isSwimming ? 0.96 : 1.25)), player.position.z);
-      const baseCamD = activeVehicle ? activeVehicle.camDist : camDist;
+      camTarget.set(
+        camVeh ? camVeh.group.position.x : player.position.x,
+        (camVeh ? camVeh.group.position.y : player.position.y) + (camVeh ? (camVeh.id === 'jeep' ? 1.1 : (camVeh.id === 'lambo' ? 0.85 : (camVeh.id === 'heli' ? 1.6 : 1.05))) : (isSwimming ? 0.96 : 1.25)),
+        camVeh ? camVeh.group.position.z : player.position.z
+      );
+      const baseCamD = camVeh ? camVeh.camDist : camDist;
       const effDist = isDrowned ? baseCamD + Math.min(3.4, wastedElapsed * 0.9) : baseCamD;
       const effYaw = isDrowned ? camYaw + wastedElapsed * 0.14 : camYaw;
       const cx = camTarget.x + Math.sin(effYaw) * Math.cos(camPitch) * effDist;
@@ -4834,7 +4939,6 @@
       }
       updateGuide(dt);
       updateRace(dt);
-      if (typeof mp !== 'undefined') mp.tick(dt);
       updateMinimap();
       renderer.render(scene, camera);
     }
@@ -5846,24 +5950,36 @@
       });
     });
 
-    function makeNameSprite(text) {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 56;
+    function drawNameSpriteCanvas(c, text, hp = 100) {
       const g = c.getContext('2d');
-      g.fillStyle = 'rgba(10, 18, 32, 0.72)';
+      g.clearRect(0, 0, c.width, c.height);
+      g.fillStyle = 'rgba(10, 18, 32, 0.78)';
       g.beginPath();
-      g.roundRect(12, 8, 232, 40, 20);
+      g.roundRect(10, 6, 236, 56, 18);
       g.fill();
-      g.font = 'bold 24px -apple-system, sans-serif';
+      g.font = 'bold 23px -apple-system, sans-serif';
       g.fillStyle = '#f8fafc';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillText((text || 'Player').slice(0, 14), 128, 29);
+      g.fillText((text || 'Player').slice(0, 14), 128, 26);
+      // Mini HP bar below name
+      const hpClamped = Math.max(0, Math.min(100, hp));
+      g.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      g.fillRect(36, 44, 184, 9);
+      g.fillStyle = hpClamped > 55 ? '#22c55e' : (hpClamped > 25 ? '#f59e0b' : '#ef4444');
+      g.fillRect(36, 44, (184 * hpClamped) / 100, 9);
+    }
+
+    function makeNameSprite(text, hp = 100) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 68;
+      drawNameSpriteCanvas(c, text, hp);
       const tex = new THREE.CanvasTexture(c);
       const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true });
       const sp = new THREE.Sprite(mat);
-      sp.scale.set(1.6, 0.35, 1);
-      sp.position.y = 2.18;
+      sp.scale.set(1.65, 0.44, 1);
+      sp.position.y = 2.22;
+      sp.userData = { canvas: c, tex, lastHp: Math.round(hp), name: text };
       return sp;
     }
 
@@ -5886,10 +6002,11 @@
       const colorMap = { franklin: 0x22c55e, trevor: 0xf97316, michael: 0x38bdf8 };
       const placeholder = createRemotePlaceholder(colorMap[p.c] || 0x38bdf8);
       group.add(placeholder);
-      group.add(makeNameSprite(p.n));
+      const nameSp = makeNameSprite(p.n, p.hp ?? 100);
+      group.add(nameSp);
       group.position.set(p.x, p.y, p.z);
       scene.add(group);
-      const entry = { group, placeholder, rig: null, mixer: null, actions: null, curAnim: null, charKey: p.c, loading: false };
+      const entry = { group, placeholder, nameSp, rig: null, mixer: null, actions: null, curAnim: null, charKey: p.c, loading: false };
       remoteMeshes.set(p.id, entry);
 
       // Lazy-load the matching rig using SkeletonUtils.clone (CRITICAL for SkinnedMesh visibility!)
@@ -5944,6 +6061,10 @@
       charLocked: false,
       sendTimer: null,
       passengerVehIdx: -1,
+      hitFlash: 0,
+      lastHitByCarAt: 0,
+      lastCarDealtMap: new Map(),
+      pvpRace: { active: false, oppId: null, oppName: '', stake: 200, x: 0, z: 0, radius: 7.5 },
       remotePlayers: new Map(),
       remoteVehicles: new Map(),
       rules: { humanRadius: HUMAN_RADIUS, humanHeight: 1.83, jackMaxDist: 3.8, jackMaxVert: 2.5, jackMaxSpeed: 3.5, rideReqMaxDist: 6.0 },
@@ -5984,6 +6105,25 @@
           if (mpBtnTxt) mpBtnTxt.textContent = `${count}/5`;
           if (mppCode) mppCode.textContent = this.roomId || '--------';
           if (mppStat) mppStat.textContent = `${count}/5 players • ${CHAR_SPECS[activeCharKey].name}`;
+          const plEl = document.getElementById('mppPlayers');
+          if (plEl) {
+            plEl.innerHTML = '';
+            for (const p of this.remotePlayers.values()) {
+              const row = document.createElement('div');
+              row.className = 'mpp-prow';
+              const lbl = document.createElement('span');
+              lbl.textContent = `${p.n || 'Player'} (${Math.round(p.hp ?? 100)} HP)`;
+              const rb = document.createElement('button');
+              rb.type = 'button';
+              rb.textContent = 'Race $200';
+              rb.addEventListener('click', () => {
+                if (mpPanel) mpPanel.classList.remove('visible');
+                this.challengePlayer(p.id, p.n);
+              });
+              row.append(lbl, rb);
+              plEl.appendChild(row);
+            }
+          }
         }
       },
 
@@ -6084,6 +6224,7 @@
               c: activeCharKey,
               a: currentName || 'idle',
               v: vehId,
+              hp: Math.round(health),
               dead: isDrowned ? 1 : 0,
             };
             if (activeVehicle) {
@@ -6134,7 +6275,7 @@
               t: 'u', x: player.position.x, y: player.position.y, z: player.position.z,
               vx: 0, vy: 0, vz: 0, yaw: player.rotation.y, r: HUMAN_RADIUS,
               h: CHAR_SPECS[activeCharKey]?.height || 1.83, c: activeCharKey,
-              a: currentName || 'idle', v: -1, dead: isDrowned ? 1 : 0,
+              a: currentName || 'idle', v: -1, hp: Math.round(health), dead: isDrowned ? 1 : 0,
             });
             this.updateRoomUI();
             showToast(`Joined room ${this.roomId}`, 'gold');
@@ -6149,6 +6290,9 @@
             return;
           }
           if (m.t === 'leave') {
+            if (this.pvpRace.active && this.pvpRace.oppId === m.id) {
+              this.winPvpRace('Opponent left — You win!');
+            }
             this.remotePlayers.delete(m.id);
             removeRemoteVisual(m.id);
             this.updateRoomUI();
@@ -6164,7 +6308,7 @@
                 ensureRemoteVisual(p);
               } else {
                 cur.tx = p.x; cur.ty = p.y; cur.tz = p.z; cur.tyaw = p.yaw;
-                cur.c = p.c; cur.a = p.a; cur.v = p.v; cur.s = p.s; cur.dead = p.dead;
+                cur.c = p.c; cur.a = p.a; cur.v = p.v; cur.s = p.s; cur.dead = p.dead; cur.hp = p.hp ?? 100;
                 cur.r = p.r || HUMAN_RADIUS; cur.h = p.h || 1.83;
               }
             }
@@ -6208,6 +6352,38 @@
               showToast('Ride accepted!', 'gold');
             } else {
               showToast(m.msg || 'Ride declined', 'red');
+            }
+            return;
+          }
+          if (m.t === 'v_promoted') {
+            const v = vehicles[m.v];
+            this.passengerVehIdx = -1;
+            if (v && !isDrowned) {
+              enterVehicle(v, true);
+              showToast("Driver left — you're driving now!", 'gold');
+            }
+            return;
+          }
+          if (m.t === 'ev') {
+            const d = m.d || {};
+            if (m.k === 'dmg' && !isDrowned) {
+              this.applyLocalDamage(Number(d.amt) || 15, d.src || 'hit', d.nx || 0, d.nz || 0);
+            } else if (m.k === 'pvp_race_req') {
+              pendingPvpReq = { from: m.from, name: d.name || 'Player', x: d.x, z: d.z, stake: d.stake || 200 };
+              const msgEl = document.getElementById('pvpRacePromptMsg');
+              const prEl = document.getElementById('pvpRacePrompt');
+              if (msgEl) msgEl.textContent = `${pendingPvpReq.name} challenged you to a $${pendingPvpReq.stake} race!`;
+              if (prEl) prEl.classList.add('visible');
+            } else if (m.k === 'pvp_race_res') {
+              if (d.ok) {
+                this.startPvpRace(m.from, d.name || 'Opponent', d.x, d.z, d.stake || 200);
+              } else {
+                showToast('Race challenge declined', 'red');
+              }
+            } else if (m.k === 'pvp_race_win' && this.pvpRace.active && this.pvpRace.oppId === m.from) {
+              this.endPvpRace('Opponent finished first!', false);
+            } else if (m.k === 'pvp_race_forfeit' && this.pvpRace.active && this.pvpRace.oppId === m.from) {
+              this.winPvpRace(d.reason ? `${d.reason} — You win!` : 'Opponent left race — You win!');
             }
           }
         };
@@ -6264,7 +6440,10 @@
           if (pv && !pv.vanished) {
             player.visible = !pv.hideDriver;
             _tmpQuat.setFromEuler(pv.group.rotation);
-            _tmpSeat.copy(pv.seatOffset || new THREE.Vector3()).add(new THREE.Vector3(pv.hideDriver ? 0 : 0.45, 0, pv.hideDriver ? 0 : -0.45)).applyQuaternion(_tmpQuat);
+            const pOff = (pv.id === 'atv')
+              ? _pOffVec.set(0, 0.05, -0.58)
+              : (pv.id === 'jetski' ? _pOffVec.set(0, 0.14, -0.68) : _pOffVec.set(0, 0, 0));
+            _tmpSeat.copy(pv.seatOffset || _zeroVec).add(pOff).applyQuaternion(_tmpQuat);
             player.position.copy(pv.group.position).add(_tmpSeat);
             player.rotation.copy(pv.group.rotation);
             if (!pv.hideDriver && pv.anim && actions[pv.anim] && currentName !== pv.anim) {
@@ -6303,6 +6482,14 @@
           vis.group.position.set(p.x, p.y, p.z);
           vis.group.rotation.y = p.yaw;
 
+          if (vis.nameSp && vis.nameSp.userData) {
+            const curHp = Math.round(p.hp ?? 100);
+            if (vis.nameSp.userData.lastHp !== curHp) {
+              drawNameSpriteCanvas(vis.nameSp.userData.canvas, p.n || vis.nameSp.userData.name, curHp);
+              vis.nameSp.userData.tex.needsUpdate = true;
+              vis.nameSp.userData.lastHp = curHp;
+            }
+          }
           if (vis.mixer) {
             if (vis.actions && p.a && vis.actions[p.a] && vis.curAnim !== p.a) {
               const prev = vis.actions[vis.curAnim];
@@ -6314,8 +6501,179 @@
             vis.mixer.update(dt);
           }
         }
+
+        // Driving vehicle hits remote player -> realistic speed-based damage!
+        if (activeVehicle && !isDrowned && Math.abs(activeVehicle.speed) > 2.2) {
+          const av = activeVehicle;
+          const nowMs = performance.now();
+          const hitR = Math.max(av.halfW, av.halfL) + 0.55;
+          for (const [id, p] of this.remotePlayers) {
+            if (p.v >= 0 || p.dead) continue;
+            const d = Math.hypot(p.x - av.group.position.x, p.z - av.group.position.z);
+            if (d <= hitR && Math.abs(p.y - av.group.position.y) < 2.2) {
+              const last = this.lastCarDealtMap.get(id) || 0;
+              if (nowMs - last > 650) {
+                this.lastCarDealtMap.set(id, nowMs);
+                const spd = Math.abs(av.speed);
+                const dmg = Math.min(100, Math.max(12, Math.round(spd * 5.8)));
+                const len = d || 1;
+                this.send({ t: 'ev', k: 'dmg', d: { to: id, amt: dmg, src: 'car', nx: (p.x - av.group.position.x) / len, nz: (p.z - av.group.position.z) / len } });
+              }
+            }
+          }
+        }
+
+        // Check active PvP race checkpoint
+        if (this.pvpRace.active) {
+          const rx = activeVehicle ? activeVehicle.group.position.x : player.position.x;
+          const rz = activeVehicle ? activeVehicle.group.position.z : player.position.z;
+          const d = Math.hypot(rx - this.pvpRace.x, rz - this.pvpRace.z);
+          if (d <= this.pvpRace.radius) {
+            this.send({ t: 'ev', k: 'pvp_race_win', d: { to: this.pvpRace.oppId } });
+            this.winPvpRace('You finished first!');
+          }
+        }
+      },
+
+      applyLocalDamage(amt, src, nx = 0, nz = 0) {
+        if (isDrowned) return;
+        health = Math.max(0, health - amt);
+        this.hitFlash = 0.72;
+        if (!activeVehicle && this.passengerVehIdx < 0 && (nx || nz)) {
+          vel.x += nx * (src === 'car' ? 9.5 : 4.0);
+          vel.z += nz * (src === 'car' ? 9.5 : 4.0);
+        }
+        showToast(src === 'car' ? `Hit by vehicle (-${Math.round(amt)} HP)` : `Punched (-${Math.round(amt)} HP)`, 'red');
+        if (health <= 0.1) {
+          health = 0;
+          triggerWasted(src === 'car' ? 'Run over' : 'Knocked out');
+        }
+      },
+
+      checkPunchHit() {
+        const fx = Math.sin(player.rotation.y);
+        const fz = Math.cos(player.rotation.y);
+        for (const [id, p] of this.remotePlayers) {
+          if (p.v >= 0 || p.dead) continue;
+          const dx = p.x - player.position.x;
+          const dz = p.z - player.position.z;
+          const d = Math.hypot(dx, dz);
+          if (d <= 2.35 && Math.abs(p.y - player.position.y) < 1.6) {
+            const dot = (dx * fx + dz * fz) / (d || 1);
+            if (dot > 0.15) {
+              this.send({ t: 'ev', k: 'dmg', d: { to: id, amt: 20, src: 'punch', nx: dx / (d || 1), nz: dz / (d || 1) } });
+              showToast('Hit! -20 HP', 'gold');
+              break;
+            }
+          }
+        }
+      },
+
+      challengePlayer(toId, toName) {
+        if (!this.connected) return;
+        if (this.pvpRace.active) { showToast('Already in a PvP race', 'red'); return; }
+        const targetZ = Math.max(-340, Math.min(60, player.position.z + (Math.random() < 0.5 ? -95 : 95)));
+        const targetX = getShoreXJS(targetZ) - (10 + Math.random() * 18);
+        this.pendingChallenge = { to: toId, name: toName, x: targetX, z: targetZ, stake: 200 };
+        this.send({ t: 'ev', k: 'pvp_race_req', d: { to: toId, name: (mpNameInput?.value || 'Player').trim(), x: targetX, z: targetZ, stake: 200 } });
+        showToast(`Race challenge sent to ${toName || 'player'}`, 'gold');
+      },
+
+      startPvpRace(oppId, oppName, tx, tz, stake = 200) {
+        this.pvpRace = { active: true, oppId, oppName, stake, x: tx, z: tz, radius: 7.5 };
+        const gy = getSandHeightJS(tx, tz);
+        const wy = Math.max(-0.22, env.tideShiftInland * 0.048);
+        cpBeamMat.color.setHex(0xfacc15);
+        cpRingMat.color.setHex(0xfde047);
+        cpRing.scale.setScalar(5.2);
+        cpGroup.position.set(tx, Math.max(gy, wy), tz);
+        cpGroup.visible = true;
+        showToast(`Race vs ${oppName} started! Prize: $${stake}`, 'gold');
+      },
+
+      winPvpRace(msg) {
+        const prize = this.pvpRace.stake || 200;
+        playerCash += prize;
+        localStorage.setItem('gtav_coastal_cash', String(playerCash));
+        if (mapCashBadge) mapCashBadge.textContent = `$${playerCash.toLocaleString()}`;
+        this.endPvpRace(`${msg} +$${prize}`, true);
+      },
+
+      forfeitPvpRace(reason) {
+        if (!this.pvpRace.active) return;
+        this.send({ t: 'ev', k: 'pvp_race_forfeit', d: { to: this.pvpRace.oppId, reason } });
+        this.endPvpRace(`${reason} — Race forfeited`, false);
+      },
+
+      endPvpRace(msg, won) {
+        this.pvpRace.active = false;
+        this.pvpRace.oppId = null;
+        if (!race.active) cpGroup.visible = false;
+        showToast(msg, won ? 'gold' : 'red');
       },
     };
+
+
+    const _zeroVec = new THREE.Vector3(0, 0, 0);
+    const _pOffVec = new THREE.Vector3(0, 0, 0);
+    const _tapProj = new THREE.Vector3();
+    let pendingPvpReq = null;
+    let selectedRemoteId = null;
+    let downX = 0, downY = 0;
+
+    canvas.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; }, { passive: true });
+    canvas.addEventListener('pointerup', (e) => {
+      if (!mp.connected || Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;
+      for (const [id, p] of mp.remotePlayers) {
+        _tapProj.set(p.x, p.y + 1.85, p.z).project(camera);
+        if (_tapProj.z > -1 && _tapProj.z < 1) {
+          const sx = (_tapProj.x * 0.5 + 0.5) * window.innerWidth;
+          const sy = (-_tapProj.y * 0.5 + 0.5) * window.innerHeight;
+          if (Math.hypot(e.clientX - sx, e.clientY - sy) < 42) {
+            selectedRemoteId = id;
+            const pam = document.getElementById('playerActionMenu');
+            const pn = document.getElementById('pamName');
+            const ph = document.getElementById('pamHp');
+            if (pn) pn.textContent = p.n || 'Player';
+            if (ph) ph.textContent = `HP ${Math.round(p.hp ?? 100)}/100`;
+            if (pam) pam.classList.add('visible');
+            break;
+          }
+        }
+      }
+    }, { passive: true });
+
+    const pamRaceBtn = document.getElementById('pamRaceBtn');
+    const pamCloseBtn = document.getElementById('pamCloseBtn');
+    const pvpYesBtn = document.getElementById('pvpYesBtn');
+    const pvpNoBtn = document.getElementById('pvpNoBtn');
+    if (pamCloseBtn) pamCloseBtn.addEventListener('click', () => document.getElementById('playerActionMenu')?.classList.remove('visible'));
+    if (pamRaceBtn) {
+      pamRaceBtn.addEventListener('click', () => {
+        const p = mp.remotePlayers.get(selectedRemoteId);
+        document.getElementById('playerActionMenu')?.classList.remove('visible');
+        if (p) mp.challengePlayer(p.id, p.n);
+      });
+    }
+    if (pvpYesBtn) {
+      pvpYesBtn.addEventListener('click', () => {
+        document.getElementById('pvpRacePrompt')?.classList.remove('visible');
+        if (pendingPvpReq) {
+          mp.send({ t: 'ev', k: 'pvp_race_res', d: { to: pendingPvpReq.from, ok: true, name: (mpNameInput?.value || 'Player').trim(), x: pendingPvpReq.x, z: pendingPvpReq.z, stake: pendingPvpReq.stake } });
+          mp.startPvpRace(pendingPvpReq.from, pendingPvpReq.name, pendingPvpReq.x, pendingPvpReq.z, pendingPvpReq.stake);
+          pendingPvpReq = null;
+        }
+      });
+    }
+    if (pvpNoBtn) {
+      pvpNoBtn.addEventListener('click', () => {
+        document.getElementById('pvpRacePrompt')?.classList.remove('visible');
+        if (pendingPvpReq) {
+          mp.send({ t: 'ev', k: 'pvp_race_res', d: { to: pendingPvpReq.from, ok: false } });
+          pendingPvpReq = null;
+        }
+      });
+    }
 
     function openModeOverlay() {
       if (modeOverlay) modeOverlay.classList.add('visible');
@@ -6367,6 +6725,7 @@
     }
     if (mppLeaveBtn) {
       mppLeaveBtn.addEventListener('click', () => {
+        if (mp.pvpRace.active) mp.forfeitPvpRace('Left room');
         mp.disconnect(true);
         showToast('Switched to Free Mode', '');
       });
@@ -6394,7 +6753,7 @@
         if (ridePrompt) ridePrompt.classList.remove('visible');
       });
     }
-    window.addEventListener('beforeunload', () => mp.disconnect(false));
+    window.addEventListener('beforeunload', () => { if (mp.pvpRace.active) mp.forfeitPvpRace('Disconnected'); mp.disconnect(false); });
 
     animate();
   </script>
