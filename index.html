@@ -3082,6 +3082,7 @@
       jetskiEngine: MODEL_DIR + 'jetski_engine.mp3',
       jeepEngine:   MODEL_DIR + 'jeep_engine.mp3',
       lamboEngine:  MODEL_DIR + 'lambo_engine.mp3',
+      heliEngine:   MODEL_DIR + 'heli_engine.mp3',
       atvStart:     MODEL_DIR + 'atv_start.mp3',
       jetskiStart:  MODEL_DIR + 'jetski_start.mp3',
       jeepStart:    MODEL_DIR + 'jeep_start.mp3',
@@ -3164,6 +3165,7 @@
       startLoop('jetskiEngine', 0.0);
       startLoop('jeepEngine', 0.0);
       startLoop('lamboEngine', 0.0);
+      startLoop('heliEngine', 0.0);
     }
 
     function startLoop(name, initialGain = 0) {
@@ -3173,7 +3175,7 @@
       src.buffer = buf;
       src.loop = true;
       // Loop ONLY the steady end section of each engine MP3 (never re-loop the start/rev ramp!)
-      if (buf.duration > 0.6 && name.endsWith('Engine')) {
+      if (buf.duration > 0.6 && name.endsWith('Engine') && name !== 'heliEngine') {
         const endTrim = 0.05;
         const tailStart = Math.min(buf.duration * 0.48, Math.max(0.45, buf.duration - 1.45));
         src.loopStart = tailStart;
@@ -3417,6 +3419,26 @@
         } else {
           setLoopTarget(cfg.key, 0.0, cfg.minR, 0.14);
         }
+      }
+
+      // 2c. Real helicopter rotor audio (spool-up, hover, climb/forward load, lift & nearby distance!)
+      const heliVeh = vehicles.find((v) => v.type === 'air' && v.loaded && !v.vanished);
+      if (heliVeh && !heliVeh.engineDead && !heliVeh.sunk && (heliVeh.rotorRPM || 0) > 0.03) {
+        const isInsideHeli = (activeVehicle === heliVeh) || (typeof mp !== 'undefined' && mp.passengerVehIdx === heliVeh.vehIdx);
+        const hDist = isInsideHeli ? 0 : Math.hypot(
+          heliVeh.group.position.x - player.position.x,
+          heliVeh.group.position.y - player.position.y,
+          heliVeh.group.position.z - player.position.z
+        );
+        const prox = isInsideHeli ? 1.0 : THREE.MathUtils.clamp(1.0 - (hDist / 90.0), 0.0, 1.0) ** 1.6;
+        const rpm = THREE.MathUtils.clamp(heliVeh.rotorRPM || 0, 0, 1);
+        const spdNorm = THREE.MathUtils.clamp(Math.abs(heliVeh.speed || 0) / Math.max(1, heliVeh.maxSpeed || 24), 0, 1);
+        const climbLoad = (typeof heliUpHeld !== 'undefined' && heliUpHeld && isInsideHeli) ? 0.14 : 0.0;
+        const heliRate = THREE.MathUtils.lerp(0.58, 1.04, rpm) + spdNorm * 0.10 + climbLoad;
+        const heliGain = THREE.MathUtils.clamp((0.12 + rpm * 0.62 + spdNorm * 0.10 + climbLoad) * prox * waveDuck, 0, 0.85);
+        setLoopTarget('heliEngine', heliGain, heliRate, 0.08);
+      } else {
+        setLoopTarget('heliEngine', 0.0, 0.58, 0.18);
       }
 
       // 3. Water entry splash when stepping into deeper surf at speed
