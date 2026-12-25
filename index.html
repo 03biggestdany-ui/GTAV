@@ -2349,6 +2349,246 @@
     #raceBtn { color: #facc15 !important; }
     #pauseBtn { color: #ffffff !important; }
 
+  
+    /* === EXACT USER-SUPPLIED ONSCREEN CONTROLS HUD (--s: min(1vw, 2.25vh)) === */
+    /* Netlify badge safe area is BOTTOM-RIGHT (NOT left!) */
+    :root { --s: min(1vw, 2.25vh); }
+
+    /* Top-left: Rounded Avatar (#charBtn) + Status Pill (#gtaProfileCard) */
+    #charBtn {
+      top: calc(var(--s) * 1.4) !important;
+      left: calc(var(--s) * 1.8) !important;
+      width: calc(var(--s) * 4.9) !important;
+      height: calc(var(--s) * 4.9) !important;
+      border-radius: 50% !important;
+      border: max(1.5px, calc(var(--s) * 0.2)) solid #f2f5f9 !important;
+      background: #14171c !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+    }
+    #gtaProfileCard {
+      top: calc(var(--s) * 1.4) !important;
+      left: calc(var(--s) * 7.8) !important;
+      background: rgba(8, 10, 14, 0.92) !important;
+      border: max(1.2px, calc(var(--s) * 0.15)) solid #e6ebf2 !important;
+      border-radius: calc(var(--s) * 1.05) !important;
+      padding: calc(var(--s) * 0.62) calc(var(--s) * 1.6) calc(var(--s) * 0.65) calc(var(--s) * 1.15) !important;
+      min-width: calc(var(--s) * 17.5) !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4) !important;
+      line-height: 1.25 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    #gtaProfileCard .gpc-row1 {
+      gap: calc(var(--s) * 0.95) !important;
+    }
+    #gtaProfileName {
+      color: #62e350 !important;
+      font-weight: 800 !important;
+      font-size: calc(var(--s) * 1.05) !important;
+      letter-spacing: 0.03em !important;
+    }
+    #gtaProfileMode {
+      color: #dce2ea !important;
+      font-weight: 500 !important;
+      font-size: calc(var(--s) * 0.92) !important;
+      letter-spacing: 0.02em !important;
+    }
+    #gtaProfileLine2 {
+      color: #f3f6fa !important;
+      font-weight: 600 !important;
+      font-size: calc(var(--s) * 1.02) !important;
+      letter-spacing: 0.02em !important;
+      margin-top: calc(var(--s) * 0.14) !important;
+    }
+
+    /* Top-right: MP / RACE / Pause buttons (exact user proportions) */
+    #mpBtn, #raceBtn, #pauseBtn {
+      top: calc(var(--s) * 1.45) !important;
+      height: calc(var(--s) * 4.35) !important;
+      background: rgba(8, 10, 14, 0.92) !important;
+      border: max(1.2px, calc(var(--s) * 0.15)) solid #e8edf3 !important;
+      border-radius: calc(var(--s) * 1.05) !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.02em !important;
+      padding: 0 calc(var(--s) * 0.85) !important;
+    }
+    #pauseBtn {
+      right: calc(var(--s) * 1.9) !important;
+      width: calc(var(--s) * 3.75) !important;
+      color: #f2f5f9 !important;
+      padding: 0 !important;
+    }
+    #raceBtn {
+      right: calc(var(--s) * 6.37) !important;
+      color: #f4b632 !important;
+      font-size: calc(var(--s) * 0.88) !important;
+    }
+    #mpBtn {
+      right: calc(var(--s) * 12.6) !important;
+      color: #21a4ff !important;
+      font-size: calc(var(--s) * 0.96) !important;
+    }
+
+    /* Bottom-left: Minimap FLUSH at bottom-left (safe area is on the RIGHT, NOT left!) */
+    #minimapWrap {
+      top: auto !important;
+      height: auto !important;
+      left: calc(var(--s) * 2.0) !important;
+      bottom: max(calc(var(--s) * 1.4), env(safe-area-inset-bottom)) !important;
+      width: calc(var(--s) * 16.2) !important;
+      border: max(1px, calc(var(--s) * 0.14)) solid #e2e8f0 !important;
+      border-radius: 2px !important;
+      background: #2f3e46 !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4) !important;
+      transform-origin: bottom left !important;
+    }
+    #minimap {
+      width: 100% !important;
+      height: calc(var(--s) * 9.0) !important;
+      display: block !important;
+    }
+
+    /* Virtual Joystick beside minimap (exact user proportions) */
+    #joyZone {
+      left: calc(var(--s) * 20.0) !important;
+      bottom: max(calc(var(--s) * 1.8), env(safe-area-inset-bottom)) !important;
+      width: calc(var(--s) * 9.9) !important;
+      height: calc(var(--s) * 9.9) !important;
+    }
+    #joyRing {
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 50% !important;
+      background: rgba(255, 255, 255, 0.88) !important;
+      border: none !important;
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.32) !important;
+    }
+    #joyKnob {
+      width: 44% !important;
+      height: 44% !important;
+      border-radius: 50% !important;
+      background: #eaedf2 !important;
+      border: none !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+    }
+
+    /* Bottom-right: Action Cluster lifted ABOVE RIGHT-SIDE Netlify badge safe area */
+    #actions {
+      position: fixed !important;
+      display: block !important;
+      right: calc(var(--s) * 3.8) !important;
+      bottom: max(calc(var(--s) * 5.2), calc(env(safe-area-inset-bottom) + 52px)) !important;
+      width: calc(var(--s) * 22.8) !important;
+      height: calc(var(--s) * 20.6) !important;
+      transform-origin: bottom right !important;
+      z-index: 20 !important;
+    }
+    #actions .actBtn {
+      position: absolute !important;
+      border-radius: 50% !important;
+      background: #181c22 !important;
+      border: max(1.5px, calc(var(--s) * 0.2)) solid #f2f5f9 !important;
+      box-shadow:
+        inset 0 0 0 calc(var(--s) * 0.38) #181c22,
+        inset 0 0 0 calc(var(--s) * 0.58) var(--ring-color, #f2f5f9),
+        0 3px 12px rgba(0, 0, 0, 0.45) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      color: #f4f7fb !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.03em !important;
+      text-transform: uppercase !important;
+      padding: 0 !important;
+    }
+    #actions .actBtn:active {
+      transform: scale(0.92) !important;
+      background: #252b34 !important;
+    }
+    /* Exact 4 cardinal white diamond pips matching user's .pip */
+    #actions .actBtn::before {
+      content: "" !important;
+      position: absolute !important;
+      inset: calc(var(--s) * -0.3) !important;
+      pointer-events: none !important;
+      background:
+        linear-gradient(45deg, transparent 40%, #f2f5f9 40%, #f2f5f9 60%, transparent 60%) 50% 0 / calc(var(--s) * 0.65) calc(var(--s) * 0.65) no-repeat,
+        linear-gradient(45deg, transparent 40%, #f2f5f9 40%, #f2f5f9 60%, transparent 60%) 50% 100% / calc(var(--s) * 0.65) calc(var(--s) * 0.65) no-repeat,
+        linear-gradient(45deg, transparent 40%, #f2f5f9 40%, #f2f5f9 60%, transparent 60%) 0 50% / calc(var(--s) * 0.65) calc(var(--s) * 0.65) no-repeat,
+        linear-gradient(45deg, transparent 40%, #f2f5f9 40%, #f2f5f9 60%, transparent 60%) 100% 50% / calc(var(--s) * 0.65) calc(var(--s) * 0.65) no-repeat !important;
+      opacity: 1 !important;
+    }
+    #actions .actBtn::after, #actions .actBtn svg { display: none !important; }
+
+    /* JUMP (Top-Right, Yellow) */
+    #btnJump {
+      --ring-color: #f2b632 !important;
+      width: calc(var(--s) * 7.8) !important;
+      height: calc(var(--s) * 7.8) !important;
+      right: calc(var(--s) * 1.4) !important;
+      top: 0 !important;
+      left: auto !important;
+      bottom: auto !important;
+      font-size: calc(var(--s) * 1.02) !important;
+    }
+    /* PUNCH (Middle-Left, Red) */
+    #btnPunch {
+      --ring-color: #ee5350 !important;
+      width: calc(var(--s) * 8.1) !important;
+      height: calc(var(--s) * 8.1) !important;
+      left: calc(var(--s) * 2.2) !important;
+      top: calc(var(--s) * 3.8) !important;
+      right: auto !important;
+      bottom: auto !important;
+      font-size: calc(var(--s) * 1.02) !important;
+    }
+    /* SPRINT & RUN (Bottom-Right, Largest, Green) */
+    #btnRun {
+      --ring-color: #4cd975 !important;
+      width: calc(var(--s) * 10.6) !important;
+      height: calc(var(--s) * 10.6) !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      left: auto !important;
+      top: auto !important;
+      font-size: calc(var(--s) * 1.12) !important;
+    }
+    #btnRun span.sub {
+      color: #cfd6e0 !important;
+      font-size: calc(var(--s) * 0.72) !important;
+      font-weight: 600 !important;
+    }
+    /* Vehicle Ride/Enter button (Bottom-Left of right cluster, Blue, lifted clear of right-side Netlify badge) */
+    #vehBtn {
+      --ring-color: #3a9bff !important;
+      bottom: max(calc(var(--s) * 5.4), calc(env(safe-area-inset-bottom) + 54px)) !important;
+      right: calc(var(--s) * 19.6) !important;
+      left: auto !important;
+      top: auto !important;
+      width: calc(var(--s) * 7.0) !important;
+      height: calc(var(--s) * 7.0) !important;
+      border-radius: 50% !important;
+      background: #181c22 !important;
+      border: max(1.5px, calc(var(--s) * 0.2)) solid #f2f5f9 !important;
+      box-shadow:
+        inset 0 0 0 calc(var(--s) * 0.38) #181c22,
+        inset 0 0 0 calc(var(--s) * 0.58) #3a9bff,
+        0 3px 12px rgba(0, 0, 0, 0.45) !important;
+      color: #f4f7fb !important;
+      font-size: calc(var(--s) * 0.90) !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.03em !important;
+      text-transform: uppercase !important;
+      padding: 0 !important;
+    }
+    /* Vehicle HUD (BRAKE + Speedometer) lifted cleanly above RIGHT-SIDE Netlify badge safe area */
+    .veh-hud, #vehHud {
+      bottom: max(calc(var(--s) * 5.2), calc(env(safe-area-inset-bottom) + 54px)) !important;
+      right: max(calc(var(--s) * 2.0), env(safe-area-inset-right)) !important;
+    }
+
   </style>
 
   <script type="importmap">
