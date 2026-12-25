@@ -84,249 +84,6 @@
  text-align: center;
  padding: 0 24px;
  }
- /* Read-only Automatic World Status Pill (no manual panel needed!) */
- .status-pill {
- position: fixed;
- top: max(14px, env(safe-area-inset-top));
- left: max(14px, env(safe-area-inset-left));
- z-index: 26;
- display: inline-flex;
- align-items: center;
- flex-wrap: wrap;
- gap: 7px;
- padding: 6px 13px;
- border: 1px solid rgba(255, 255, 255, 0.28);
- border-radius: 999px;
- background: rgba(14, 24, 38, 0.42);
- backdrop-filter: blur(12px);
- -webkit-backdrop-filter: blur(12px);
- color: #f4f8fc;
- font-size: 11.5px;
- font-weight: 600;
- letter-spacing: 0.01em;
- pointer-events: none;
- max-width: calc(100vw - 28px);
- }
- .status-time {
- font-variant-numeric: tabular-nums;
- font-weight: 700;
- }
- .status-sep {
- opacity: 0.42;
- font-size: 9px;
- }
- /* Left Multi-Touch Analog Joystick */
- #joyZone {
- position: fixed;
- bottom: max(26px, env(safe-area-inset-bottom));
- left: max(26px, env(safe-area-inset-left));
- width: 132px;
- height: 132px;
- border-radius: 50%;
- background: rgba(14, 24, 38, 0.36);
- border: 2px solid rgba(255, 255, 255, 0.32);
- backdrop-filter: blur(6px);
- -webkit-backdrop-filter: blur(6px);
- display: flex;
- align-items: center;
- justify-content: center;
- z-index: 20;
- touch-action: none;
- }
- #joyRing {
- position: absolute;
- inset: 14px;
- border-radius: 50%;
- border: 1px dashed rgba(255, 255, 255, 0.18);
- pointer-events: none;
- }
- #joyKnob {
- width: 56px;
- height: 56px;
- border-radius: 50%;
- background: radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1);
- box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
- pointer-events: none;
- transform: translate3d(0px, 0px, 0);
- will-change: transform;
- }
- /* Right Multi-Touch Rounded Action Buttons */
- #actions {
- position: fixed;
- bottom: max(26px, env(safe-area-inset-bottom));
- right: max(24px, env(safe-area-inset-right));
- display: grid;
- grid-template-columns: repeat(2, 74px);
- gap: 12px;
- z-index: 20;
- touch-action: none;
- }
- .actBtn {
- width: 74px;
- height: 74px;
- border-radius: 50%;
- border: 2px solid rgba(255, 255, 255, 0.38);
- background: rgba(14, 24, 38, 0.48);
- backdrop-filter: blur(8px);
- -webkit-backdrop-filter: blur(8px);
- color: #ffffff;
- font-size: 11.5px;
- font-weight: 800;
- letter-spacing: 0.4px;
- text-transform: uppercase;
- display: flex;
- flex-direction: column;
- align-items: center;
- justify-content: center;
- gap: 2px;
- box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
- cursor: pointer;
- touch-action: none;
- transition: transform 0.08s ease, filter 0.12s ease;
- }
- .actBtn .sub {
- font-size: 9px;
- font-weight: 600;
- opacity: 0.72;
- }
- .actBtn.run {
- border-color: rgba(74, 222, 128, 0.85);
- background: rgba(21, 128, 61, 0.46);
- grid-column: span 2;
- width: 100%;
- height: 48px;
- border-radius: 999px;
- flex-direction: row;
- gap: 6px;
- }
- .actBtn.jump { border-color: rgba(56, 189, 248, 0.88); background: rgba(2, 132, 199, 0.46); }
- .actBtn.punch { border-color: rgba(249, 115, 22, 0.88); background: rgba(194, 65, 12, 0.46); }
- .actBtn.active {
- transform: scale(0.93);
- filter: brightness(1.3);
- box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.36);
- }
- @media (pointer: fine) {
- #hint {
- position: fixed;
- bottom: 10px;
- left: 50%;
- transform: translateX(-50%);
- font-size: 11px;
- color: rgba(244, 248, 252, 0.68);
- text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
- pointer-events: none;
- white-space: nowrap;
- z-index: 15;
- }
- }
- @media (pointer: coarse) { #hint { display: none; } }
- .sound-btn {
- position: fixed;
- top: 14px;
- right: 14px;
- z-index: 25;
- width: 40px;
- height: 40px;
- border-radius: 50%;
- border: 1px solid rgba(255, 255, 255, 0.36);
- background: rgba(14, 24, 38, 0.48);
- backdrop-filter: blur(12px);
- -webkit-backdrop-filter: blur(12px);
- color: #f4f8fc;
- font-size: 17px;
- display: flex;
- align-items: center;
- justify-content: center;
- cursor: pointer;
- touch-action: manipulation;
- -webkit-tap-highlight-color: transparent;
- box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
- transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
- }
- .sound-btn:active { transform: scale(0.92); }
- .sound-btn.active { border-color: rgba(110, 231, 183, 0.90); background: rgba(16, 48, 42, 0.62); }
- .sound-btn.muted { opacity: 0.72; }
- .char-btn {
- position: fixed;
- top: 14px;
- right: 62px;
- z-index: 25;
- width: 40px;
- height: 40px;
- border-radius: 50%;
- border: 1px solid rgba(110, 231, 183, 0.72);
- background: rgba(14, 24, 38, 0.52);
- backdrop-filter: blur(12px);
- -webkit-backdrop-filter: blur(12px);
- color: #f4f8fc;
- font-size: 15px;
- font-weight: 800;
- letter-spacing: 0.02em;
- display: flex;
- align-items: center;
- justify-content: center;
- cursor: pointer;
- touch-action: manipulation;
- -webkit-tap-highlight-color: transparent;
- box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
- transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
- }
- .char-btn:active { transform: scale(0.92); }
- .char-btn.trevor { border-color: rgba(251, 146, 60, 0.90); background: rgba(68, 30, 12, 0.64); color: #ffedd5; }
- .char-btn.michael { border-color: rgba(56, 189, 248, 0.90); background: rgba(12, 42, 68, 0.64); color: #e0f2fe; }
- .char-btn.loading { opacity: 0.55; pointer-events: none; animation: charPulse 0.8s ease-in-out infinite alternate; }
- @keyframes charPulse { from { transform: scale(0.94); } to { transform: scale(1.04); } }
- .swim-hud {
- position: fixed;
- top: 56px;
- left: 50%;
- transform: translateX(-50%);
- z-index: 22;
- width: min(260px, 68vw);
- padding: 7px 12px 9px;
- border-radius: 14px;
- border: 1px solid rgba(125, 211, 252, 0.38);
- background: rgba(8, 22, 38, 0.56);
- backdrop-filter: blur(12px);
- -webkit-backdrop-filter: blur(12px);
- color: #e0f2fe;
- pointer-events: none;
- opacity: 0;
- transition: opacity 0.25s ease;
- }
- .swim-hud.visible { opacity: 1; }
- .swim-hud-row {
- display: flex;
- justify-content: space-between;
- align-items: center;
- font-size: 11px;
- font-weight: 700;
- letter-spacing: 0.08em;
- text-transform: uppercase;
- margin-bottom: 5px;
- }
- .swim-hud-track {
- width: 100%;
- height: 8px;
- border-radius: 999px;
- background: rgba(255, 255, 255, 0.16);
- overflow: hidden;
- }
- .swim-hud-fill {
- height: 100%;
- width: 100%;
- border-radius: 999px;
- background: linear-gradient(90deg, #0284c7, #38bdf8, #7dd3fc);
- transition: width 0.08s linear, background 0.2s ease;
- }
- .swim-hud.low .swim-hud-fill {
- background: linear-gradient(90deg, #b91c1c, #ef4444, #f97316);
- }
- .swim-hud.low {
- border-color: rgba(248, 113, 113, 0.8);
- animation: o2pulse 0.85s ease-in-out infinite;
- }
  @keyframes o2pulse {
  0%, 100% { transform: translateX(-50%) scale(1); }
  50% { transform: translateX(-50%) scale(1.03); }
@@ -412,185 +169,6 @@
  touch-action: manipulation;
  }
  .respawn-btn:active { transform: scale(0.95); }
- .actBtn.disabled { opacity: 0.34; pointer-events: none; }
- body.driving #actions { display: none !important; }
- .veh-btn {
- position: fixed;
- left: 50%;
- bottom: 28px;
- transform: translateX(-50%);
- z-index: 26;
- padding: 9px 20px;
- border-radius: 999px;
- border: 1px solid rgba(125, 211, 252, 0.72);
- background: rgba(14, 30, 52, 0.78);
- backdrop-filter: blur(12px);
- -webkit-backdrop-filter: blur(12px);
- color: #f8fafc;
- font-size: 12px;
- font-weight: 800;
- letter-spacing: 0.08em;
- text-transform: uppercase;
- box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
- cursor: pointer;
- display: none;
- touch-action: manipulation;
- -webkit-tap-highlight-color: transparent;
- }
- .veh-btn.visible { display: inline-flex; align-items: center; gap: 6px; }
- .veh-btn:active { transform: translateX(-50%) scale(0.94); }
- .veh-btn.in-veh {
- top: 62px;
- bottom: auto;
- padding: 8px 18px;
- border-color: rgba(248, 113, 113, 0.85);
- background: rgba(127, 29, 29, 0.82);
- }
- .veh-hud {
- position: fixed;
- right: 16px;
- bottom: 22px;
- z-index: 24;
- display: none;
- flex-direction: column;
- align-items: flex-end;
- gap: 8px;
- pointer-events: none;
- }
- .veh-hud.visible { display: flex; }
- .brake-btn {
- pointer-events: auto;
- padding: 12px 22px;
- border-radius: 999px;
- border: 1.5px solid rgba(251, 146, 60, 0.8);
- background: rgba(120, 32, 16, 0.72);
- backdrop-filter: blur(10px);
- -webkit-backdrop-filter: blur(10px);
- color: #fff7ed;
- font-size: 12px;
- font-weight: 800;
- letter-spacing: 0.08em;
- text-transform: uppercase;
- cursor: pointer;
- touch-action: manipulation;
- -webkit-tap-highlight-color: transparent;
- }
- .brake-btn:active, .brake-btn.active {
- background: rgba(220, 38, 38, 0.88);
- transform: scale(0.95);
- }
- .speed-pill {
- padding: 8px 14px;
- border-radius: 14px;
- border: 1px solid rgba(255, 255, 255, 0.25);
- background: rgba(10, 18, 30, 0.68);
- backdrop-filter: blur(12px);
- -webkit-backdrop-filter: blur(12px);
- color: #e0f2fe;
- font-size: 13px;
- font-weight: 800;
- font-variant-numeric: tabular-nums;
- display: flex;
- flex-direction: column;
- align-items: flex-end;
- gap: 2px;
- min-width: 108px;
- }
- .speed-main { font-size: 16px; line-height: 1.1; color: #f8fafc; }
- .speed-status { font-size: 10px; font-weight: 700; letter-spacing: 0.09em; color: #7dd3fc; text-transform: uppercase; }
- .speed-status.warn { color: #fbbf24; }
- .speed-status.danger { color: #f87171; }
- .veh-dmg-track {
- width: 100%;
- height: 4px;
- border-radius: 99px;
- background: rgba(255, 255, 255, 0.16);
- overflow: hidden;
- margin-top: 2px;
- display: none;
- }
- .veh-dmg-track.visible { display: block; }
- .veh-dmg-fill {
- height: 100%;
- width: 0%;
- background: linear-gradient(90deg, #38bdf8, #f59e0b, #ef4444);
- transition: width 0.12s linear;
- }
- /* === GTA V / VI COASTAL MINIMAP (Top-Left, clear of left joystick) === */
- #minimapWrap {
- position: fixed;
- top: max(50px, calc(env(safe-area-inset-top) + 42px));
- left: max(14px, env(safe-area-inset-left));
- z-index: 26;
- width: 138px;
- border-radius: 14px;
- overflow: hidden;
- border: 1.5px solid rgba(255, 255, 255, 0.34);
- background: rgba(10, 18, 30, 0.78);
- box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
- pointer-events: auto;
- touch-action: manipulation;
- }
- #minimap { display: block; width: 138px; height: 102px; }
- #mapDistBadge {
- position: absolute;
- top: 6px;
- left: 7px;
- font-size: 10px;
- font-weight: 800;
- color: #fff;
- text-shadow: 0 1px 4px rgba(0,0,0,0.95);
- font-variant-numeric: tabular-nums;
- display: none;
- }
- #mapDistBadge.visible { display: block; }
- #mapCashBadge {
- position: absolute;
- top: 6px;
- right: 7px;
- font-size: 10px;
- font-weight: 800;
- color: #4ade80;
- text-shadow: 0 1px 4px rgba(0,0,0,0.95);
- font-variant-numeric: tabular-nums;
- }
- .mm-bars {
- display: grid;
- grid-template-columns: repeat(4, 1fr);
- gap: 3px;
- padding: 4px 5px 5px;
- background: rgba(6, 12, 20, 0.92);
- }
- /* === HELICOPTER COLLECTIVE BUTTONS (iPhone XR friendly) === */
- #heliCtrls {
- position: fixed;
- right: max(16px, env(safe-area-inset-right));
- bottom: max(126px, calc(env(safe-area-inset-bottom) + 114px));
- z-index: 28;
- display: none;
- flex-direction: column;
- gap: 10px;
- }
- body.flying #heliCtrls { display: flex; }
- body.flying #brakeBtn { display: none; }
- .heli-btn {
- width: 60px; height: 54px; border-radius: 16px;
- border: 1.5px solid rgba(56, 189, 248, 0.78);
- background: rgba(12, 34, 58, 0.78);
- backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
- color: #e0f2fe; font-size: 13px; font-weight: 900;
- letter-spacing: 0.04em; touch-action: none;
- box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
- }
- .heli-btn.active { background: rgba(14, 165, 233, 0.85); color: #082f49; transform: scale(0.96); }
- .mm-bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.16); overflow: hidden; }
- .mm-bar > i { display: block; height: 100%; border-radius: 99px; width: 100%; transition: width 0.15s linear; }
- #mmHpBar > i { background: #22c55e; }
- #mmArBar > i { background: #3b82f6; }
- #mmO2Bar > i { background: #38bdf8; }
- #mmStBar > i { background: #f59e0b; }
- .mm-bar.low > i { animation: rhPulse 0.45s ease-in-out infinite alternate; background: #ef4444 !important; }
- #minimapWrap { cursor: pointer; }
  /* === FULL-SCREEN INTERACTIVE GPS MAP === */
  #fullMapModal {
  position: fixed; inset: 0; z-index: 60;
@@ -630,49 +208,6 @@
  .fm-btn.primary { border-color: rgba(192, 132, 252, 0.85); background: rgba(88, 28, 135, 0.72); color: #faf5ff; }
  .fm-btn.close { border-color: rgba(248, 113, 113, 0.65); background: rgba(127, 29, 29, 0.68); }
  /* === RACE BUTTON & PICKER === */
- .race-btn {
- position: fixed;
- top: 14px;
- right: 110px;
- z-index: 25;
- height: 40px;
- padding: 0 14px;
- border-radius: 999px;
- border: 1px solid rgba(244, 114, 182, 0.85);
- background: rgba(74, 14, 48, 0.62);
- backdrop-filter: blur(12px);
- -webkit-backdrop-filter: blur(12px);
- color: #fdf2f8;
- font-size: 11.5px;
- font-weight: 800;
- letter-spacing: 0.06em;
- text-transform: uppercase;
- display: inline-flex;
- align-items: center;
- gap: 5px;
- cursor: pointer;
- touch-action: manipulation;
- box-shadow: 0 4px 12px rgba(0,0,0,0.28);
- }
- .race-btn:active { transform: scale(0.94); }
- .race-btn.end-mode {
- border-color: rgba(248, 113, 113, 0.92);
- background: rgba(127, 29, 29, 0.82);
- }
- .race-btn.visible {
- display: inline-flex;
- }
- .race-btn.water-mode {
- border-color: rgba(56, 189, 248, 0.88);
- background: rgba(12, 74, 110, 0.68);
- }
- .race-btn.foot-mode {
- border-color: rgba(251, 191, 36, 0.85);
- background: rgba(113, 63, 18, 0.65);
- }
- .race-btn.hidden-btn {
- display: none;
- }
  .rh-lap {
  font-size: 11px;
  font-weight: 800;
@@ -883,46 +418,6 @@
  white-space: nowrap;
  }
  /* === FREE MODE / ONLINE MULTIPLAYER OVERLAY (iPhone XR friendly) === */
- .char-btn.locked { opacity: 0.45; cursor: not-allowed; filter: grayscale(40%); }
- .mp-btn {
- position: fixed;
- top: 14px;
- right: 196px;
- z-index: 25;
- height: 40px;
- padding: 0 12px;
- border-radius: 999px;
- border: 1px solid rgba(56, 189, 248, 0.72);
- background: rgba(14, 24, 38, 0.58);
- backdrop-filter: blur(12px);
- -webkit-backdrop-filter: blur(12px);
- color: #e0f2fe;
- font-size: 11px;
- font-weight: 800;
- letter-spacing: 0.05em;
- text-transform: uppercase;
- display: inline-flex;
- align-items: center;
- gap: 5px;
- cursor: pointer;
- touch-action: manipulation;
- box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26);
- }
- .mp-btn.online {
- border-color: rgba(74, 222, 128, 0.88);
- background: rgba(20, 83, 45, 0.68);
- color: #dcfce7;
- }
- .mp-btn:active { transform: scale(0.94); }
- .mp-dot {
- width: 7px; height: 7px; border-radius: 50%;
- background: #94a3b8; display: inline-block;
- }
- .mp-btn.online .mp-dot { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
- @media (max-width: 440px) {
- .mp-btn { right: 184px; padding: 0 10px; font-size: 10.5px; }
- .race-btn { padding: 0 10px; font-size: 10.5px; right: 108px; }
- }
  #modeOverlay {
  position: fixed;
  inset: 0;
@@ -1086,30 +581,6 @@
  -webkit-user-select: text;
  }
  .mpp-stat { font-size: 11.5px; color: #cbd5e1; text-align: center; }
- /* Secondary vehicle action button (Request Ride / Pull Out) */
- .veh-btn-alt {
- position: fixed;
- left: 50%;
- bottom: 72px;
- transform: translateX(-50%);
- z-index: 26;
- padding: 8px 18px;
- border-radius: 999px;
- border: 1px solid rgba(250, 204, 21, 0.8);
- background: rgba(66, 32, 6, 0.86);
- backdrop-filter: blur(10px);
- -webkit-backdrop-filter: blur(10px);
- color: #fef08a;
- font-size: 11.5px;
- font-weight: 800;
- letter-spacing: 0.06em;
- text-transform: uppercase;
- display: none;
- cursor: pointer;
- touch-action: manipulation;
- }
- .veh-btn-alt.visible { display: inline-flex; align-items: center; }
- .veh-btn-alt:active { transform: translateX(-50%) scale(0.95); }
  /* Incoming Ride Request Prompt for Drivers */
  #ridePrompt {
  position: fixed;
@@ -1148,14 +619,9 @@
  .rp-btn.no { background: rgba(153, 27, 27, 0.85); border-color: rgba(248, 113, 113, 0.8); }
  /* Android Chrome performance: disable expensive backdrop-filter blur over live WebGL canvas */
  @media (hover: none) and (pointer: coarse) {
- .status-pill, #joyZone, .actBtn, .sound-btn, .char-btn, .swim-hud,
- .veh-btn, .veh-btn-alt, .brake-btn, .speed-pill, .race-btn, #raceMenu,
- .rh-pill, #toastBanner, .heli-btn, #mpBtn, #mpPanel, #ridePrompt, #modeOverlay {
+ #raceMenu, .rh-pill, #toastBanner, #mpPanel, #ridePrompt, #modeOverlay {
  backdrop-filter: none !important;
  -webkit-backdrop-filter: none !important;
- }
- .status-pill, #joyZone, .actBtn, .sound-btn, .char-btn, .race-btn, #mpBtn {
- background: rgba(10, 18, 30, 0.72);
  }
  }
  .mpp-players {
@@ -1251,13 +717,6 @@
  }
  #idleWarnBanner.visible { display: block; }
  /* === GTA V/VI PRO UI OVERHAUL === */
- :root {
- --ctrl-opacity: 0.90;
- --ctrl-scale: 1.0;
- --joy-scale: 1.0;
- --mm-scale: 1.0;
- --mm-idle-opacity: 0.72;
- }
  /* Landscape-only lock screen on portrait phones */
  #rotateOverlay {
  position: fixed;
@@ -1299,25 +758,6 @@
  color: rgba(255,255,255,0.75);
  max-width: 280px;
  }
- /* Rounded profile avatar button (#charBtn) */
- #charBtn.char-btn {
- padding: 0 !important;
- overflow: hidden;
- width: 44px; height: 44px;
- border-radius: 999px !important;
- border: 2.5px solid #22c55e !important;
- background: rgba(12, 16, 22, 0.85) !important;
- box-shadow: 0 4px 16px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255,255,255,0.2) inset !important;
- display: flex; align-items: center; justify-content: center;
- }
- #charBtn img {
- width: 100%; height: 100%;
- object-fit: cover; object-position: top center;
- display: block; pointer-events: none;
- }
- #charBtn.char-trevor { border-color: #f97316 !important; }
- #charBtn.char-michael { border-color: #38bdf8 !important; }
- #charBtn.char-franklin { border-color: #22c55e !important; }
  /* Character wheel portraits */
  .cw-slice img.cw-avatar {
  width: 68px; height: 68px;
@@ -1327,78 +767,6 @@
  background: rgba(0,0,0,0.25);
  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
  }
- /* Top-right Pause Menu Button (SVG hamburger) */
- #pauseBtn {
- position: fixed;
- top: 12px;
- right: 12px;
- z-index: 32;
- width: 40px; height: 40px;
- border-radius: 10px;
- border: 1px solid rgba(255,255,255,0.28);
- background: rgba(12, 16, 22, 0.72);
- color: #fff;
- display: flex; align-items: center; justify-content: center;
- cursor: pointer;
- touch-action: manipulation;
- box-shadow: 0 4px 14px rgba(0,0,0,0.38);
- transition: transform 0.12s ease, background 0.15s ease;
- }
- #pauseBtn:active { transform: scale(0.92); background: rgba(255,255,255,0.2); }
- #soundBtn { right: 58px !important; display: flex; align-items: center; justify-content: center; }
- #raceBtn { display: inline-flex; align-items: center; gap: 6px; }
- #mpBtn { right: 104px !important; }
- /* Pro Translucent Arcade Controls (reference style: floating knob + sleek ringed buttons) */
- #joyZone {
- opacity: var(--ctrl-opacity);
- transform: scale(var(--joy-scale));
- transform-origin: bottom left;
- transition: opacity 0.2s ease;
- }
- #joyRing {
- background: rgba(10, 14, 18, 0.36) !important;
- border: 1.5px solid rgba(255,255,255,0.22) !important;
- box-shadow: none !important;
- }
- #joyKnob {
- background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e2e8f0 68%, #94a3b8 100%) !important;
- border: 2px solid rgba(255,255,255,0.92) !important;
- box-shadow: 0 4px 14px rgba(0,0,0,0.45) !important;
- }
- #actions {
- opacity: var(--ctrl-opacity);
- transform: scale(var(--ctrl-scale));
- transform-origin: bottom right;
- transition: opacity 0.2s ease;
- }
- .actBtn {
- background: rgba(12, 16, 20, 0.62) !important;
- color: #f8fafc !important;
- font-weight: 800 !important;
- letter-spacing: 0.06em !important;
- text-transform: uppercase !important;
- box-shadow: 0 0 0 3px rgba(0,0,0,0.32), 0 6px 18px rgba(0,0,0,0.45) !important;
- border: 2.5px solid rgba(255,255,255,0.75) !important;
- display: flex; flex-direction: column; align-items: center; justify-content: center;
- gap: 1px;
- }
- .actBtn.run { border-color: #22c55e !important; }
- .actBtn.jump { border-color: #38bdf8 !important; }
- .actBtn.punch { border-color: #f59e0b !important; }
- .actBtn.active, .actBtn:active { transform: scale(0.92) !important; filter: brightness(1.22); }
- .actBtn svg { width: 18px; height: 18px; }
- body.hide-ctrl-labels .actBtn .sub { display: none !important; }
- /* GTA V Rectangular Minimap with Idle Opacity */
- #minimapWrap {
- transform: scale(var(--mm-scale));
- transform-origin: bottom left;
- opacity: var(--mm-idle-opacity);
- transition: opacity 0.28s ease;
- border-radius: 6px !important;
- border: 2px solid rgba(15, 23, 32, 0.92) !important;
- box-shadow: 0 6px 20px rgba(0,0,0,0.55) !important;
- }
- #minimapWrap.mm-active { opacity: 1.0 !important; }
  /* GTA VI-Style Vice Magenta/Violet Pause & Settings Panel */
  #pauseOverlay {
  position: fixed;
@@ -1719,14 +1087,6 @@
  cursor: pointer;
  }
  .iv-btn.ready { background: #fff; color: #000; border-color: #fff; }
- /* Clean uncluttered top bar (keeps bottom-left clear for Netlify badge!) */
- #pauseBtn { top: 10px !important; right: 10px !important; width: 38px !important; height: 38px !important; }
- #soundBtn { top: 10px !important; right: 54px !important; width: 38px !important; height: 38px !important; }
- #raceBtn { top: 10px !important; right: 98px !important; height: 38px !important; }
- #mpBtn { top: 10px !important; right: 184px !important; height: 38px !important; }
- #charBtn { top: 10px !important; left: 12px !important; right: auto !important; }
- .status-pill { top: 12px !important; left: 64px !important; right: auto !important; }
- #minimapWrap { bottom: 42px !important; left: 12px !important; } /* clears bottom-left Netlify badge */
  /* EXACT GTA V Circular 4-Quadrant Character Switch Wheel */
  #charWheelOverlay {
  background: rgba(0, 0, 0, 0.52) !important;
@@ -1895,35 +1255,6 @@
  background: rgba(0,0,0,0.45);
  overflow: hidden;
  }
- /* HUD Drag-and-Drop Editor Bar */
- #hudEditBar {
- position: fixed;
- top: 12px;
- left: 50%;
- transform: translateX(-50%);
- z-index: 900;
- display: none;
- align-items: center;
- gap: 8px;
- padding: 8px 14px;
- background: rgba(10, 12, 16, 0.92);
- border: 1.5px solid #38bdf8;
- border-radius: 6px;
- color: #fff;
- font-size: 12px;
- font-weight: 700;
- box-shadow: 0 10px 30px rgba(0,0,0,0.65);
- }
- #hudEditBar.visible { display: flex; }
- body.hud-editing #joyZone,
- body.hud-editing #actions,
- body.hud-editing #minimapWrap,
- body.hud-editing #charBtn {
- outline: 2px dashed #38bdf8 !important;
- outline-offset: 4px;
- touch-action: none !important;
- cursor: move !important;
- }
  .gta-foot-btn {
  background: rgba(0,0,0,0.72) !important;
  border: 1px solid rgba(255,255,255,0.45) !important;
@@ -2090,50 +1421,7 @@
  color: #0a0e12 !important;
  border-color: #ffffff !important;
  }
- /* Clear bottom-right "Powered by Netlify" badge completely */
- #actions {
- bottom: max(58px, calc(env(safe-area-inset-bottom) + 52px)) !important;
- right: max(18px, env(safe-area-inset-right)) !important;
- }
  /* === 100% PIXEL-MATCH: DOUBLE-RING DIAMOND BUTTONS & BOTTOM-RIGHT LOADING === */
- #actions .actBtn {
- position: relative !important;
- border-radius: 50% !important;
- border: 2px solid rgba(255, 255, 255, 0.72) !important;
- background: radial-gradient(circle at 50% 42%, rgba(24, 30, 38, 0.72) 0%, rgba(14, 18, 24, 0.82) 100%) !important;
- box-shadow:
- inset 0 0 0 5px rgba(14, 18, 24, 0.75),
- inset 0 0 0 7px var(--btn-ring, rgba(255, 255, 255, 0.78)),
- 0 6px 18px rgba(0, 0, 0, 0.45) !important;
- overflow: visible !important;
- color: #ffffff !important;
- }
- #actions .actBtn.run { --btn-ring: rgba(110, 231, 152, 0.92); }
- #actions .actBtn.jump { --btn-ring: rgba(251, 191, 36, 0.92); }
- #actions .actBtn.punch { --btn-ring: rgba(248, 113, 113, 0.92); }
- /* 4 cardinal white diamond ticks around outer ring */
- #actions .actBtn::before,
- #actions .actBtn::after {
- content: "" !important;
- position: absolute !important;
- pointer-events: none !important;
- inset: -4px !important;
- background:
- /* top */
- linear-gradient(45deg, transparent 40%, #fff 40%, #fff 60%, transparent 60%) 50% 0 / 8px 8px no-repeat,
- /* bottom */
- linear-gradient(45deg, transparent 40%, #fff 40%, #fff 60%, transparent 60%) 50% 100% / 8px 8px no-repeat,
- /* left */
- linear-gradient(45deg, transparent 40%, #fff 40%, #fff 60%, transparent 60%) 0 50% / 8px 8px no-repeat,
- /* right */
- linear-gradient(45deg, transparent 40%, #fff 40%, #fff 60%, transparent 60%) 100% 50% / 8px 8px no-repeat !important;
- transform: none !important;
- opacity: 0.95 !important;
- }
- #actions .actBtn::after { display: none !important; }
- #actions .actBtn svg { display: none !important; }
- #actions .actBtn span { font-weight: 900 !important; letter-spacing: 0.05em !important; }
- #actions .actBtn span.sub { font-size: 9px !important; opacity: 0.78 !important; }
  /* Bottom-right GTA V Connecting Online layout matching mockup exactly */
  #mpConnectOverlay {
  display: none;
@@ -2223,532 +1511,601 @@
  text-transform: uppercase !important;
  align-self: flex-end !important;
  }
- /* === EXACT REFERENCE HUD, GTA PROFILE CARD, MINIMAP & NETLIFY CLEARANCE === */
- .status-pill { display: none !important; }
- #gtaProfileCard {
- position: fixed !important;
- top: max(12px, env(safe-area-inset-top)) !important;
- left: max(76px, calc(env(safe-area-inset-left) + 70px)) !important;
- z-index: 25 !important;
- padding: 7px 14px !important;
- min-width: 178px !important;
- border-radius: 10px !important;
- border: 1px solid rgba(255, 255, 255, 0.24) !important;
- background: rgba(10, 14, 20, 0.80) !important;
- backdrop-filter: blur(8px) !important;
- -webkit-backdrop-filter: blur(8px) !important;
- color: #f8fafc !important;
- line-height: 1.25 !important;
- pointer-events: none !important;
- box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+ 
+ /* =========================================================================
+    EXACT REFERENCE ONSCREEN CONTROLS LAYOUT & STYLE
+    Proportional unit --s scales identically across landscape phones & desktop
+    (1451x672 reference: 1s = 14.51px)
+    ========================================================================= */
+ :root {
+   --s: min(1vw, 2.25vh);
+   --ctrl-opacity: 1.0;
+   --ctrl-scale: 1.0;
+   --joy-scale: 1.0;
+   --mm-scale: 1.0;
+   --mm-idle-opacity: 0.96;
  }
- #gtaProfileCard .gpc-row1 {
- display: flex !important;
- align-items: center !important;
- gap: 10px !important;
- font-size: 11px !important;
- font-weight: 800 !important;
- letter-spacing: 0.06em !important;
- text-transform: uppercase !important;
+
+ /* --- Moved to Settings (hidden onscreen to maximize play space) --- */
+ #soundBtn, .sound-btn,
+ .status-pill,
+ #hint {
+   display: none !important;
  }
- #gtaProfileName { color: #78e29e; font-weight: 900; }
- #gtaProfileMode { color: rgba(215, 225, 235, 0.85); font-size: 10px; font-weight: 700; }
- #gtaProfileLine2 {
- font-size: 12px !important;
- font-weight: 700 !important;
- color: #f5f5f5 !important;
- margin-top: 2px !important;
- letter-spacing: 0.02em !important;
- }
- /* FIX: kill stretched vertical minimap by clearing top & height! */
+ body.show-status .status-pill { display: inline-flex !important; }
+
+ /* --- TOP-LEFT: Rectangular Minimap + 3-Segment Bars (Green | Blue | Yellow) --- */
  #minimapWrap {
- top: auto !important;
- height: auto !important;
- max-height: 162px !important;
- bottom: max(42px, calc(env(safe-area-inset-bottom) + 34px)) !important;
- left: max(14px, env(safe-area-inset-left)) !important;
- width: 176px !important;
- border-radius: 5px !important;
- border: 2px solid rgba(255, 255, 255, 0.85) !important;
- background: rgba(16, 22, 26, 0.90) !important;
- box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5) !important;
+   position: fixed;
+   top: calc(var(--s) * 1.58);
+   left: calc(var(--s) * 1.93);
+   z-index: 26;
+   width: calc(var(--s) * 16.33);
+   border-radius: calc(var(--s) * 0.18);
+   overflow: hidden;
+   border: max(1.5px, calc(var(--s) * 0.14)) solid rgba(226, 232, 240, 0.88);
+   background: rgba(16, 24, 34, 0.92);
+   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+   cursor: pointer;
+   touch-action: manipulation;
+   transform: scale(var(--mm-scale));
+   transform-origin: top left;
+   opacity: var(--mm-idle-opacity);
+   transition: opacity 0.24s ease;
  }
+ #minimapWrap.mm-active { opacity: 1.0; }
  #minimap {
- display: block !important;
- width: 100% !important;
- height: 116px !important;
+   display: block;
+   width: 100%;
+   height: calc(var(--s) * 9.55);
  }
- /* Lift vehicle HUD (BRAKE + speedometer) cleanly above bottom-right Netlify badge */
- .veh-hud, #vehHud {
- bottom: max(60px, calc(env(safe-area-inset-bottom) + 52px)) !important;
- right: max(18px, env(safe-area-inset-right)) !important;
+ #mapDistBadge {
+   position: absolute;
+   top: calc(var(--s) * 0.42);
+   left: calc(var(--s) * 0.5);
+   font-size: calc(var(--s) * 0.72);
+   font-weight: 800;
+   color: #ffffff;
+   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+   font-variant-numeric: tabular-nums;
+   display: none;
+   pointer-events: none;
  }
- /* Match compact top-right dark rounded square icon buttons from reference */
- #mpBtn, #raceBtn, #pauseBtn {
- border-radius: 10px !important;
- background: rgba(12, 16, 22, 0.82) !important;
- border: 1px solid rgba(255, 255, 255, 0.28) !important;
- box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+ #mapDistBadge.visible { display: block; }
+ #mapCashBadge {
+   display: none; /* Cash is shown cleanly in the profile status card */
  }
- #mpBtn { color: #38bdf8 !important; }
- #raceBtn { color: #facc15 !important; }
- #pauseBtn { color: #ffffff !important; }
- /* === EXACT USER-SUPPLIED ONSCREEN CONTROLS HUD (--s: min(1vw, 2.25vh)) === */
- /* Netlify badge safe area is BOTTOM-RIGHT (NOT left!) */
- :root { --s: min(1vw, 2.25vh); }
- /* Top-left: Rounded Avatar (#charBtn) + Status Pill (#gtaProfileCard) */
- #charBtn {
- top: calc(var(--s) * 1.4) !important;
- left: calc(var(--s) * 1.8) !important;
- width: calc(var(--s) * 4.9) !important;
- height: calc(var(--s) * 4.9) !important;
- border-radius: 50% !important;
- border: max(1.5px, calc(var(--s) * 0.2)) solid #f2f5f9 !important;
- background: #14171c !important;
- box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+ .mm-bars {
+   display: flex;
+   align-items: center;
+   gap: calc(var(--s) * 0.22);
+   padding: calc(var(--s) * 0.24) calc(var(--s) * 0.2) calc(var(--s) * 0.22);
+   background: rgba(8, 12, 18, 0.95);
+   border-top: max(1px, calc(var(--s) * 0.08)) solid rgba(255, 255, 255, 0.16);
  }
+ .mm-bar {
+   height: calc(var(--s) * 0.56);
+   border-radius: calc(var(--s) * 0.12);
+   background: rgba(255, 255, 255, 0.14);
+   overflow: hidden;
+ }
+ .mm-bar > i {
+   display: block;
+   height: 100%;
+   width: 100%;
+   border-radius: calc(var(--s) * 0.12);
+   transition: width 0.15s linear;
+ }
+ #mmHpBar { flex: 48; }
+ #mmArBar { flex: 28; }
+ #mmStBar { flex: 24; }
+ #mmO2Bar { display: none; } /* Oxygen bar uses #swimHud only when swimming */
+ #mmHpBar > i { background: #30c85e; }
+ #mmArBar > i { background: #2699f2; }
+ #mmStBar > i { background: #f2b424; }
+ .mm-bar.low > i { background: #ef4444; }
+
+ /* --- TOP-LEFT: Circular Character Avatar (#charBtn) --- */
+ #charBtn, .char-btn {
+   position: fixed;
+   box-sizing: border-box;
+   top: calc(var(--s) * 1.17);
+   left: calc(var(--s) * 18.85);
+   z-index: 26;
+   width: calc(var(--s) * 4.82);
+   height: calc(var(--s) * 4.82);
+   padding: 0;
+   border-radius: 50%;
+   overflow: hidden;
+   border: max(2px, calc(var(--s) * 0.2)) solid #22c55e;
+   background: #14181e;
+   color: #f8fafc;
+   font-size: calc(var(--s) * 1.5);
+   font-weight: 900;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   cursor: pointer;
+   touch-action: manipulation;
+   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+   transition: transform 0.12s ease, opacity 0.2s ease, border-color 0.2s ease;
+ }
+ #charBtn:active { transform: scale(0.93); }
+ #charBtn img {
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
+   object-position: top center;
+   display: block;
+   pointer-events: none;
+ }
+ #charBtn.char-franklin { border-color: #22c55e; }
+ #charBtn.char-trevor, #charBtn.trevor { border-color: #f97316; }
+ #charBtn.char-michael, #charBtn.michael { border-color: #38bdf8; }
+ #charBtn.locked { opacity: 0.7; cursor: not-allowed; }
+ #charBtn.loading { opacity: 0.55; pointer-events: none; }
+
+ /* --- TOP-LEFT: Profile & Room Status Card (#gtaProfileCard) --- */
  #gtaProfileCard {
- top: calc(var(--s) * 1.4) !important;
- left: calc(var(--s) * 7.8) !important;
- background: rgba(8, 10, 14, 0.92) !important;
- border: max(1.2px, calc(var(--s) * 0.15)) solid #e6ebf2 !important;
- border-radius: calc(var(--s) * 1.05) !important;
- padding: calc(var(--s) * 0.62) calc(var(--s) * 1.6) calc(var(--s) * 0.65) calc(var(--s) * 1.15) !important;
- min-width: calc(var(--s) * 17.5) !important;
- box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4) !important;
- line-height: 1.25 !important;
- backdrop-filter: none !important;
- -webkit-backdrop-filter: none !important;
+   position: fixed;
+   box-sizing: border-box;
+   top: calc(var(--s) * 1.65);
+   left: calc(var(--s) * 24.47);
+   z-index: 25;
+   min-width: calc(var(--s) * 17.02);
+   height: calc(var(--s) * 3.79);
+   padding: calc(var(--s) * 0.48) calc(var(--s) * 1.15) calc(var(--s) * 0.48) calc(var(--s) * 1.02);
+   border-radius: calc(var(--s) * 0.72);
+   border: max(1.2px, calc(var(--s) * 0.12)) solid rgba(226, 232, 240, 0.78);
+   background: rgba(10, 14, 18, 0.88);
+   color: #f8fafc;
+   line-height: 1.28;
+   display: flex;
+   flex-direction: column;
+   justify-content: center;
+   pointer-events: none;
+   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
  }
  #gtaProfileCard .gpc-row1 {
- gap: calc(var(--s) * 0.95) !important;
+   display: flex;
+   align-items: center;
+   gap: calc(var(--s) * 0.82);
+   white-space: nowrap;
  }
  #gtaProfileName {
- color: #62e350 !important;
- font-weight: 800 !important;
- font-size: calc(var(--s) * 1.05) !important;
- letter-spacing: 0.03em !important;
+   color: #5ce34e;
+   font-size: calc(var(--s) * 0.96);
+   font-weight: 800;
+   letter-spacing: 0.03em;
+   text-transform: uppercase;
  }
  #gtaProfileMode {
- color: #dce2ea !important;
- font-weight: 500 !important;
- font-size: calc(var(--s) * 0.92) !important;
- letter-spacing: 0.02em !important;
+   color: #d6dde6;
+   font-size: calc(var(--s) * 0.82);
+   font-weight: 500;
+   letter-spacing: 0.02em;
+   text-transform: uppercase;
  }
  #gtaProfileLine2 {
- color: #f3f6fa !important;
- font-weight: 600 !important;
- font-size: calc(var(--s) * 1.02) !important;
- letter-spacing: 0.02em !important;
- margin-top: calc(var(--s) * 0.14) !important;
+   color: #f3f6fa;
+   font-size: calc(var(--s) * 0.92);
+   font-weight: 600;
+   letter-spacing: 0.015em;
+   margin-top: calc(var(--s) * 0.12);
+   white-space: nowrap;
+   font-variant-numeric: tabular-nums;
  }
- /* Top-right: MP / RACE / Pause buttons (exact user proportions) */
+
+ /* --- TOP-RIGHT: 3 Rounded Square Buttons (MP | RACE | Gear) --- */
  #mpBtn, #raceBtn, #pauseBtn {
- top: calc(var(--s) * 1.45) !important;
- height: calc(var(--s) * 4.35) !important;
- background: rgba(8, 10, 14, 0.92) !important;
- border: max(1.2px, calc(var(--s) * 0.15)) solid #e8edf3 !important;
- border-radius: calc(var(--s) * 1.05) !important;
- box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
- font-weight: 800 !important;
- letter-spacing: 0.02em !important;
- padding: 0 calc(var(--s) * 0.85) !important;
+   position: fixed;
+   box-sizing: border-box;
+   top: calc(var(--s) * 1.65);
+   z-index: 26;
+   height: calc(var(--s) * 3.45);
+   border-radius: calc(var(--s) * 0.68);
+   border: max(1.3px, calc(var(--s) * 0.13)) solid rgba(226, 232, 240, 0.84);
+   background: rgba(10, 14, 18, 0.88);
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   cursor: pointer;
+   touch-action: manipulation;
+   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.42);
+   transition: transform 0.12s ease, background 0.15s ease;
+   font-weight: 800;
+   letter-spacing: 0.03em;
+   text-transform: uppercase;
+   white-space: nowrap;
  }
+ #mpBtn:active, #raceBtn:active, #pauseBtn:active { transform: scale(0.93); }
+
  #pauseBtn {
- right: calc(var(--s) * 1.9) !important;
- width: calc(var(--s) * 3.75) !important;
- color: #f2f5f9 !important;
- padding: 0 !important;
+   right: calc(var(--s) * 2.6);
+   width: calc(var(--s) * 3.55);
+   padding: 0;
+   color: #f8fafc;
  }
+ #pauseBtn svg {
+   width: calc(var(--s) * 1.95);
+   height: calc(var(--s) * 1.95);
+   fill: #f8fafc;
+ }
+ #pauseBtn svg path { fill: #f8fafc; }
+
  #raceBtn {
- right: calc(var(--s) * 6.37) !important;
- color: #f4b632 !important;
- font-size: calc(var(--s) * 0.88) !important;
+   right: calc(var(--s) * 6.72);
+   width: calc(var(--s) * 4.35);
+   padding: 0 calc(var(--s) * 0.55);
+   color: #f4b632;
+   font-size: calc(var(--s) * 0.88);
  }
+ #raceBtn.end-mode {
+   border-color: rgba(248, 113, 113, 0.92);
+   background: rgba(127, 29, 29, 0.86);
+   color: #fef2f2;
+ }
+ #raceBtn.water-mode { border-color: rgba(56, 189, 248, 0.9); color: #7dd3fc; }
+ #raceBtn.foot-mode { border-color: rgba(251, 191, 36, 0.9); color: #fde68a; }
+ #raceBtn.hidden-btn { display: none; }
+
  #mpBtn {
- right: calc(var(--s) * 12.6) !important;
- color: #21a4ff !important;
- font-size: calc(var(--s) * 0.96) !important;
+   right: calc(var(--s) * 11.62);
+   width: calc(var(--s) * 3.25);
+   padding: 0 calc(var(--s) * 0.45);
+   color: #21a4ff;
+   font-size: calc(var(--s) * 0.92);
  }
- /* Bottom-left: Minimap FLUSH at bottom-left (safe area is on the RIGHT, NOT left!) */
- #minimapWrap {
- top: auto !important;
- height: auto !important;
- left: calc(var(--s) * 2.0) !important;
- bottom: max(calc(var(--s) * 1.4), env(safe-area-inset-bottom)) !important;
- width: calc(var(--s) * 16.2) !important;
- border: max(1px, calc(var(--s) * 0.14)) solid #e2e8f0 !important;
- border-radius: 2px !important;
- background: #2f3e46 !important;
- box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4) !important;
- transform-origin: bottom left !important;
+ #mpBtn.online {
+   border-color: rgba(74, 222, 128, 0.9);
+   color: #4ade80;
  }
- #minimap {
- width: 100% !important;
- height: calc(var(--s) * 9.0) !important;
- display: block !important;
- }
- /* Virtual Joystick beside minimap (exact user proportions) */
+ #mpBtn .mp-dot { display: none; }
+
+ /* --- BOTTOM-LEFT: Clean Minimal Analog Joystick --- */
  #joyZone {
- left: calc(var(--s) * 20.0) !important;
- bottom: max(calc(var(--s) * 1.8), env(safe-area-inset-bottom)) !important;
- width: calc(var(--s) * 9.9) !important;
- height: calc(var(--s) * 9.9) !important;
+   position: fixed;
+   left: calc(var(--s) * 4.4);
+   bottom: calc(var(--s) * 4.2);
+   z-index: 20;
+   width: calc(var(--s) * 11.2);
+   height: calc(var(--s) * 11.2);
+   border-radius: 50%;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   touch-action: none;
+   opacity: var(--ctrl-opacity);
+   transform: scale(var(--joy-scale));
+   transform-origin: bottom left;
+   border: max(1.5px, calc(var(--s) * 0.14)) solid rgba(203, 213, 225, 0.58);
+   padding: calc(var(--s) * 0.42);
+   background: rgba(12, 16, 22, 0.35);
  }
  #joyRing {
- width: 100% !important;
- height: 100% !important;
- border-radius: 50% !important;
- background: rgba(255, 255, 255, 0.88) !important;
- border: none !important;
- box-shadow: 0 3px 14px rgba(0, 0, 0, 0.32) !important;
+   position: absolute;
+   inset: calc(var(--s) * 0.42);
+   border-radius: 50%;
+   background: #f8fafc;
+   box-shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
+   pointer-events: none;
  }
  #joyKnob {
- width: 44% !important;
- height: 44% !important;
- border-radius: 50% !important;
- background: #eaedf2 !important;
- border: none !important;
- box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+   position: relative;
+   z-index: 1;
+   width: 44%;
+   height: 44%;
+   border-radius: 50%;
+   background: radial-gradient(circle at 40% 35%, #f1f5f9, #e2e8f0);
+   box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 1px 4px rgba(0, 0, 0, 0.1);
+   pointer-events: none;
+   transform: translate3d(0px, 0px, 0);
+   will-change: transform;
  }
- /* Bottom-right: Action Cluster lifted ABOVE RIGHT-SIDE Netlify badge safe area */
+
+ /* --- BOTTOM-RIGHT: Double-Ring Action Cluster (above bottom-right badge safe area) --- */
  #actions {
- position: fixed !important;
- display: block !important;
- right: calc(var(--s) * 3.8) !important;
- bottom: max(calc(var(--s) * 5.2), calc(env(safe-area-inset-bottom) + 52px)) !important;
- width: calc(var(--s) * 22.8) !important;
- height: calc(var(--s) * 20.6) !important;
- transform-origin: bottom right !important;
- z-index: 20 !important;
+   position: fixed;
+   box-sizing: border-box;
+   right: calc(var(--s) * 4.8);
+   bottom: calc(var(--s) * 4.48);
+   z-index: 20;
+   width: calc(var(--s) * 20.5);
+   height: calc(var(--s) * 18.12);
+   pointer-events: none;
+   touch-action: none;
+   opacity: var(--ctrl-opacity);
+   transform: scale(var(--ctrl-scale));
+   transform-origin: bottom right;
+ }
+ body.driving #actions { display: none !important; }
+
+ #actions .actBtn,
+ #vehBtn.veh-btn {
+   position: fixed;
+   box-sizing: border-box;
+   pointer-events: auto;
+   border-radius: 50%;
+   background: rgba(16, 20, 26, 0.92);
+   border: max(2px, calc(var(--s) * 0.19)) solid #f4f7fb;
+   box-shadow:
+     inset 0 0 0 calc(var(--s) * 0.38) rgba(16, 20, 26, 0.96),
+     inset 0 0 0 calc(var(--s) * 0.58) var(--ring-color, #f4f7fb),
+     0 4px 14px rgba(0, 0, 0, 0.48);
+   color: #f8fafc;
+   font-weight: 800;
+   letter-spacing: 0.03em;
+   text-transform: uppercase;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   gap: calc(var(--s) * 0.08);
+   cursor: pointer;
+   touch-action: none;
+   padding: 0;
+   transition: transform 0.08s ease, filter 0.12s ease;
  }
  #actions .actBtn {
- position: absolute !important;
- border-radius: 50% !important;
- background: #181c22 !important;
- border: max(1.5px, calc(var(--s) * 0.2)) solid #f2f5f9 !important;
- box-shadow:
- inset 0 0 0 calc(var(--s) * 0.38) #181c22,
- inset 0 0 0 calc(var(--s) * 0.58) var(--ring-color, #f2f5f9),
- 0 3px 12px rgba(0, 0, 0, 0.45) !important;
- display: flex !important;
- flex-direction: column !important;
- align-items: center !important;
- justify-content: center !important;
- color: #f4f7fb !important;
- font-weight: 800 !important;
- letter-spacing: 0.03em !important;
- text-transform: uppercase !important;
- padding: 0 !important;
+   position: absolute;
  }
- #actions .actBtn:active {
- transform: scale(0.92) !important;
- background: #252b34 !important;
+ #actions .actBtn:active,
+ #actions .actBtn.active,
+ #vehBtn.veh-btn:active {
+   transform: scale(0.93);
+   filter: brightness(1.18);
  }
- /* Exact 4 cardinal white diamond pips matching user's .pip */
- #actions .actBtn::before {
- content: "" !important;
- position: absolute !important;
- inset: calc(var(--s) * -0.3) !important;
- pointer-events: none !important;
- background:
- linear-gradient(45deg, transparent 40%, #f2f5f9 40%, #f2f5f9 60%, transparent 60%) 50% 0 / calc(var(--s) * 0.65) calc(var(--s) * 0.65) no-repeat,
- linear-gradient(45deg, transparent 40%, #f2f5f9 40%, #f2f5f9 60%, transparent 60%) 50% 100% / calc(var(--s) * 0.65) calc(var(--s) * 0.65) no-repeat,
- linear-gradient(45deg, transparent 40%, #f2f5f9 40%, #f2f5f9 60%, transparent 60%) 0 50% / calc(var(--s) * 0.65) calc(var(--s) * 0.65) no-repeat,
- linear-gradient(45deg, transparent 40%, #f2f5f9 40%, #f2f5f9 60%, transparent 60%) 100% 50% / calc(var(--s) * 0.65) calc(var(--s) * 0.65) no-repeat !important;
- opacity: 1 !important;
+ #actions .actBtn.disabled {
+   opacity: 0.36;
+   pointer-events: none;
  }
- #actions .actBtn::after, #actions .actBtn svg { display: none !important; }
- /* JUMP (Top-Right, Yellow) */
+ #actions .actBtn svg { display: none; }
+
+ /* JUMP (Top-Right, Yellow inner ring) */
  #btnJump {
- --ring-color: #f2b632 !important;
- width: calc(var(--s) * 7.8) !important;
- height: calc(var(--s) * 7.8) !important;
- right: calc(var(--s) * 1.4) !important;
- top: 0 !important;
- left: auto !important;
- bottom: auto !important;
- font-size: calc(var(--s) * 1.02) !important;
+   --ring-color: #f2b632;
+   width: calc(var(--s) * 7.37);
+   height: calc(var(--s) * 7.37);
+   right: calc(var(--s) * 0.44);
+   top: 0;
+   font-size: calc(var(--s) * 0.96);
  }
- /* PUNCH (Middle-Left, Red) */
+
+ /* PUNCH (Middle-Left, Red inner ring) */
  #btnPunch {
- --ring-color: #ee5350 !important;
- width: calc(var(--s) * 8.1) !important;
- height: calc(var(--s) * 8.1) !important;
- left: calc(var(--s) * 2.2) !important;
- top: calc(var(--s) * 3.8) !important;
- right: auto !important;
- bottom: auto !important;
- font-size: calc(var(--s) * 1.02) !important;
+   --ring-color: #ee5350;
+   width: calc(var(--s) * 7.37);
+   height: calc(var(--s) * 7.37);
+   right: calc(var(--s) * 11.81);
+   bottom: calc(var(--s) * 7.03);
+   font-size: calc(var(--s) * 0.96);
  }
- /* SPRINT & RUN (Bottom-Right, Largest, Green) */
+
+ /* SPRINT / RUN (Bottom-Right, Largest, Green inner ring) */
  #btnRun {
- --ring-color: #4cd975 !important;
- width: calc(var(--s) * 10.6) !important;
- height: calc(var(--s) * 10.6) !important;
- right: 0 !important;
- bottom: 0 !important;
- left: auto !important;
- top: auto !important;
- font-size: calc(var(--s) * 1.12) !important;
+   --ring-color: #4cd975;
+   width: calc(var(--s) * 9.58);
+   height: calc(var(--s) * 9.58);
+   right: calc(var(--s) * 0.78);
+   bottom: 0;
+   font-size: calc(var(--s) * 1.08);
  }
- #btnRun span.sub {
- color: #cfd6e0 !important;
- font-size: calc(var(--s) * 0.72) !important;
- font-weight: 600 !important;
+ #btnRun .sub {
+   color: #cbd5e1;
+   font-size: calc(var(--s) * 0.72);
+   font-weight: 600;
+   letter-spacing: 0.04em;
  }
- /* Vehicle Ride/Enter button (Bottom-Left of right cluster, Blue, lifted clear of right-side Netlify badge) */
- #vehBtn {
- --ring-color: #3a9bff !important;
- bottom: max(calc(var(--s) * 5.4), calc(env(safe-area-inset-bottom) + 54px)) !important;
- right: calc(var(--s) * 19.6) !important;
- left: auto !important;
- top: auto !important;
- width: calc(var(--s) * 7.0) !important;
- height: calc(var(--s) * 7.0) !important;
- border-radius: 50% !important;
- background: #181c22 !important;
- border: max(1.5px, calc(var(--s) * 0.2)) solid #f2f5f9 !important;
- box-shadow:
- inset 0 0 0 calc(var(--s) * 0.38) #181c22,
- inset 0 0 0 calc(var(--s) * 0.58) #3a9bff,
- 0 3px 12px rgba(0, 0, 0, 0.45) !important;
- color: #f4f7fb !important;
- font-size: calc(var(--s) * 0.90) !important;
- font-weight: 800 !important;
- letter-spacing: 0.03em !important;
- text-transform: uppercase !important;
- padding: 0 !important;
+ body.hide-ctrl-labels #actions .actBtn .sub { display: none; }
+
+ /* ENTER / Vehicle button (Bottom-Left of cluster, Blue inner ring) */
+ #vehBtn.veh-btn {
+   --ring-color: #3a9bff;
+   z-index: 26;
+   right: calc(var(--s) * 18.68);
+   bottom: calc(var(--s) * 2.55);
+   width: calc(var(--s) * 7.1);
+   height: calc(var(--s) * 7.1);
+   font-size: calc(var(--s) * 0.86);
+   display: none;
+   opacity: var(--ctrl-opacity);
  }
- /* Vehicle HUD (BRAKE + Speedometer) lifted cleanly above RIGHT-SIDE Netlify badge safe area */
+ #vehBtn.veh-btn.visible { display: flex; }
+ #vehBtn.veh-btn.in-veh {
+   --ring-color: #f87171;
+   font-size: calc(var(--s) * 0.76);
+ }
+
+ /* Secondary vehicle button (Request Ride / Pull Out) */
+ .veh-btn-alt {
+   position: fixed;
+   right: calc(var(--s) * 18.7);
+   bottom: calc(var(--s) * 10.6);
+   z-index: 26;
+   padding: calc(var(--s) * 0.55) calc(var(--s) * 1.15);
+   border-radius: 999px;
+   border: 1.5px solid rgba(250, 204, 21, 0.85);
+   background: rgba(16, 20, 26, 0.9);
+   color: #fef08a;
+   font-size: calc(var(--s) * 0.78);
+   font-weight: 800;
+   letter-spacing: 0.04em;
+   text-transform: uppercase;
+   display: none;
+   cursor: pointer;
+   touch-action: manipulation;
+ }
+ .veh-btn-alt.visible { display: inline-flex; align-items: center; }
+
+ /* --- Driving HUD (Brake + Speedometer, cleanly above bottom-right badge) --- */
  .veh-hud, #vehHud {
- bottom: max(calc(var(--s) * 5.2), calc(env(safe-area-inset-bottom) + 54px)) !important;
- right: max(calc(var(--s) * 2.0), env(safe-area-inset-right)) !important;
+   position: fixed;
+   right: calc(var(--s) * 2.6);
+   bottom: calc(var(--s) * 4.4);
+   z-index: 24;
+   display: none;
+   flex-direction: column;
+   align-items: flex-end;
+   gap: calc(var(--s) * 0.55);
+   pointer-events: none;
  }
+ .veh-hud.visible, #vehHud.visible { display: flex; }
+ .brake-btn {
+   pointer-events: auto;
+   padding: calc(var(--s) * 0.8) calc(var(--s) * 1.6);
+   border-radius: 999px;
+   border: max(1.5px, calc(var(--s) * 0.14)) solid #ee5350;
+   background: rgba(16, 20, 26, 0.92);
+   color: #f8fafc;
+   font-size: calc(var(--s) * 0.86);
+   font-weight: 800;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   cursor: pointer;
+   touch-action: manipulation;
+ }
+ .brake-btn:active, .brake-btn.active {
+   background: rgba(220, 38, 38, 0.88);
+   transform: scale(0.95);
+ }
+ .speed-pill {
+   padding: calc(var(--s) * 0.55) calc(var(--s) * 1.0);
+   border-radius: calc(var(--s) * 0.7);
+   border: max(1.2px, calc(var(--s) * 0.12)) solid rgba(226, 232, 240, 0.78);
+   background: rgba(10, 14, 18, 0.88);
+   color: #f8fafc;
+   font-weight: 800;
+   font-variant-numeric: tabular-nums;
+   display: flex;
+   flex-direction: column;
+   align-items: flex-end;
+   min-width: calc(var(--s) * 7.8);
+ }
+ .speed-main { font-size: calc(var(--s) * 1.05); line-height: 1.1; }
+ .speed-status { font-size: calc(var(--s) * 0.68); letter-spacing: 0.08em; color: #38bdf8; text-transform: uppercase; }
+ .speed-status.warn { color: #fbbf24; }
+ .speed-status.danger { color: #f87171; }
+ .veh-dmg-track {
+   width: 100%;
+   height: 4px;
+   border-radius: 99px;
+   background: rgba(255, 255, 255, 0.16);
+   overflow: hidden;
+   margin-top: 3px;
+   display: none;
+ }
+ .veh-dmg-track.visible { display: block; }
+ .veh-dmg-fill {
+   height: 100%;
+   width: 0%;
+   background: linear-gradient(90deg, #38bdf8, #f59e0b, #ef4444);
+ }
+
+ /* --- Helicopter Altitude Controls --- */
+ #heliCtrls {
+   position: fixed;
+   right: calc(var(--s) * 2.6);
+   bottom: calc(var(--s) * 11.4);
+   z-index: 28;
+   display: none;
+   flex-direction: column;
+   gap: calc(var(--s) * 0.7);
+ }
+ body.flying #heliCtrls { display: flex; }
+ body.flying #brakeBtn { display: none; }
+ .heli-btn {
+   width: calc(var(--s) * 4.8);
+   height: calc(var(--s) * 4.0);
+   border-radius: calc(var(--s) * 0.72);
+   border: max(1.4px, calc(var(--s) * 0.14)) solid #38bdf8;
+   background: rgba(10, 14, 18, 0.9);
+   color: #e0f2fe;
+   font-size: calc(var(--s) * 0.8);
+   font-weight: 900;
+   touch-action: none;
+ }
+ .heli-btn.active { background: #38bdf8; color: #082f49; }
+
+ /* --- Swim Oxygen HUD (shows only when swimming / low O2) --- */
+ .swim-hud {
+   position: fixed;
+   top: calc(var(--s) * 5.8);
+   left: 50%;
+   transform: translateX(-50%);
+   z-index: 22;
+   width: min(240px, 60vw);
+   padding: 6px 12px 8px;
+   border-radius: 10px;
+   border: 1.5px solid rgba(56, 189, 248, 0.75);
+   background: rgba(10, 14, 18, 0.86);
+   color: #e0f2fe;
+   pointer-events: none;
+   opacity: 0;
+   transition: opacity 0.22s ease;
+ }
+ .swim-hud.visible { opacity: 1; }
+ .swim-hud-row {
+   display: flex;
+   justify-content: space-between;
+   font-size: 10.5px;
+   font-weight: 800;
+   letter-spacing: 0.08em;
+   margin-bottom: 4px;
+ }
+ .swim-hud-track {
+   width: 100%;
+   height: 6px;
+   border-radius: 999px;
+   background: rgba(255, 255, 255, 0.16);
+   overflow: hidden;
+ }
+ .swim-hud-fill {
+   height: 100%;
+   width: 100%;
+   border-radius: 999px;
+   background: linear-gradient(90deg, #0284c7, #38bdf8);
+ }
+ .swim-hud.low { border-color: #ef4444; animation: o2pulse 0.8s ease-in-out infinite; }
+ .swim-hud.low .swim-hud-fill { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+
+ /* --- HUD Drag-and-Drop Editor Bar --- */
+ #hudEditBar {
+   position: fixed;
+   top: 12px;
+   left: 50%;
+   transform: translateX(-50%);
+   z-index: 900;
+   display: none;
+   align-items: center;
+   gap: 8px;
+   padding: 8px 14px;
+   background: rgba(10, 14, 18, 0.94);
+   border: 1.5px solid #38bdf8;
+   border-radius: 8px;
+   color: #fff;
+   font-size: 12px;
+   font-weight: 700;
+ }
+ #hudEditBar.visible { display: flex; }
+ body.hud-editing #joyZone,
+ body.hud-editing #actions,
+ body.hud-editing #minimapWrap,
+ body.hud-editing #charBtn {
+   outline: 2px dashed #38bdf8;
+   outline-offset: 4px;
+   touch-action: none;
+   cursor: move;
+ }
+
  
-/* === EXACT MATCH OVERRIDES: RIGHT-SIDE SAFE AREA, CLEAN SCREEN, PRO HUD EDITOR === */
-/* Hide loose SFX button from onscreen — now cleanly inside Settings -> Audio */
-#soundBtn { display: none !important; }
-#hint { display: none !important; }
-body.show-hints #hint { display: block !important; }
-
-/* Pause button shows crisp two vertical white bars || matching exact HUD */
-#pauseBtn svg { display: none !important; }
-#pauseBtn::before {
-  content: "";
-  display: inline-block;
-  width: calc(var(--s) * 0.34);
-  height: calc(var(--s) * 1.35);
-  background: #f8fafc;
-  border-radius: 1px;
-  box-shadow: calc(var(--s) * 0.62) 0 0 #f8fafc;
-  transform: translateX(calc(var(--s) * -0.31));
-}
-
-/* Rounded character avatar with dynamic user photo + mini corner badge */
-#charBtn {
-  overflow: visible !important;
-  padding: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: #101418 !important;
-  border: max(1.8px, calc(var(--s) * 0.22)) solid #f4f7fa !important;
-}
-#charBtn #charBtnImg {
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-  object-position: top center !important;
-  display: block !important;
-  pointer-events: none !important;
-}
-#charBtn #charBtnFallback {
-  display: none;
-  font-size: calc(var(--s) * 1.85);
-  font-weight: 900;
-  color: #f8fafc;
-  pointer-events: none;
-}
-#charBtn.img-failed #charBtnImg { display: none !important; }
-#charBtn.img-failed #charBtnFallback { display: inline !important; }
-#charBtn .char-mini-badge {
-  position: absolute;
-  right: calc(var(--s) * -0.2);
-  bottom: calc(var(--s) * -0.15);
-  width: 34%;
-  height: 34%;
-  min-width: 14px;
-  min-height: 14px;
-  border-radius: 50%;
-  background: #080a0c;
-  border: max(1.2px, calc(var(--s) * 0.14)) solid #f4f7fa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
-}
-#charBtn .char-mini-badge svg {
-  width: 62%;
-  height: 62%;
-  display: block;
-}
-
-/* White virtual joystick with curved outer top-right arc */
-#joyZone {
-  overflow: visible !important;
-  touch-action: none !important;
-}
-#joyZone .joy-arc {
-  position: absolute;
-  top: -10%;
-  right: -10%;
-  width: 120%;
-  height: 120%;
-  pointer-events: none;
-  overflow: visible;
-}
-#joyRing {
-  position: relative !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: 50% !important;
-  background: rgba(255, 255, 255, 0.94) !important;
-  border: none !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.30) !important;
-}
-#joyKnob {
-  position: absolute !important;
-  left: 50% !important;
-  top: 50% !important;
-  margin-left: -23% !important;
-  margin-top: -23% !important;
-  width: 46% !important;
-  height: 46% !important;
-  border-radius: 50% !important;
-  background: #edf1f5 !important;
-  border: none !important;
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.08) !important;
-}
-
-/* Make #vehBtn match exact diamond-pip circle style too */
-#vehBtn::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--s) * -0.3);
-  pointer-events: none;
-  background:
-    linear-gradient(45deg, transparent 40%, #f2f5f9 40%, #f2f5f9 60%, transparent 60%) 50% 0 / calc(var(--s) * 0.62) calc(var(--s) * 0.62) no-repeat,
-    linear-gradient(45deg, transparent 40%, #f2f5f9 40%, #f2f5f9 60%, transparent 60%) 50% 100% / calc(var(--s) * 0.62) calc(var(--s) * 0.62) no-repeat,
-    linear-gradient(45deg, transparent 40%, #f2f5f9 40%, #f2f5f9 60%, transparent 60%) 0 50% / calc(var(--s) * 0.62) calc(var(--s) * 0.62) no-repeat,
-    linear-gradient(45deg, transparent 40%, #f2f5f9 40%, #f2f5f9 60%, transparent 60%) 100% 50% / calc(var(--s) * 0.62) calc(var(--s) * 0.62) no-repeat;
-}
-
-/* Keep bottom-left minimap FLUSH (safe area is BOTTOM-RIGHT, NOT left!) */
-#minimapWrap {
-  left: calc(var(--s) * 2.0) !important;
-  bottom: max(calc(var(--s) * 1.4), env(safe-area-inset-bottom)) !important;
-}
-/* Lift bottom-right cluster cleanly ABOVE the right-side Netlify badge safe area */
-#actions {
-  right: calc(var(--s) * 2.4) !important;
-  bottom: max(calc(var(--s) * 5.8), calc(env(safe-area-inset-bottom) + 56px)) !important;
-}
-#vehBtn {
-  right: calc(var(--s) * 19.6) !important;
-  bottom: max(calc(var(--s) * 5.8), calc(env(safe-area-inset-bottom) + 56px)) !important;
-}
-.veh-hud, #vehHud {
-  right: max(calc(var(--s) * 2.0), env(safe-area-inset-right)) !important;
-  bottom: max(calc(var(--s) * 5.8), calc(env(safe-area-inset-bottom) + 56px)) !important;
-}
-
-/* === REALISTIC PRO HUD EDITOR (DRAG + PINCH/SLIDER ZOOM + OPACITY + RIGHT SAFE AREA) === */
-#safeAreaGuide {
-  position: fixed;
-  right: max(12px, env(safe-area-inset-right));
-  bottom: max(10px, env(safe-area-inset-bottom));
-  z-index: 880;
-  display: none;
-  padding: 6px 12px;
-  border: 1.5px dashed rgba(250, 204, 21, 0.9);
-  border-radius: 6px;
-  background: rgba(15, 18, 22, 0.78);
-  color: #fde68a;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  pointer-events: none;
-}
-body.hud-editing #safeAreaGuide { display: block; }
-
-#hudEditBar {
-  position: fixed !important;
-  top: max(10px, env(safe-area-inset-top)) !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  z-index: 920 !important;
-  display: none;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px 10px;
-  padding: 8px 12px !important;
-  max-width: calc(100vw - 24px);
-  background: rgba(8, 10, 14, 0.94) !important;
-  border: 1.5px solid #38bdf8 !important;
-  border-radius: 8px !important;
-  color: #f8fafc !important;
-  font-size: 11.5px !important;
-  font-weight: 700 !important;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72) !important;
-}
-#hudEditBar.visible { display: flex !important; }
-.heb-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-.heb-group input[type="range"] {
-  width: 78px;
-  accent-color: #38bdf8;
-  cursor: pointer;
-}
-.heb-val {
-  min-width: 34px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  color: #7dd3fc;
-}
-.heb-sel {
-  color: #facc15;
-  font-weight: 800;
-  text-transform: uppercase;
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-}
-body.hud-editing [data-hud-drag] {
-  outline: 1.5px dashed rgba(148, 163, 184, 0.75) !important;
-  outline-offset: 4px;
-  cursor: grab !important;
-  touch-action: none !important;
-}
-body.hud-editing [data-hud-drag].hud-selected {
-  outline: 2px solid #38bdf8 !important;
-  outline-offset: 5px;
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
-}
-body.hud-editing [data-hud-drag]:active {
-  cursor: grabbing !important;
-}
-body.hud-editing #vehBtn {
-  display: inline-flex !important;
-  opacity: 0.9 !important;
-}
+ /* Safe-area inset support for notched mobile devices */
+ @supports (padding-bottom: env(safe-area-inset-bottom)) {
+   #actions { bottom: calc(var(--s) * 4.48 + env(safe-area-inset-bottom, 0px)); }
+   #vehBtn.veh-btn { bottom: calc(var(--s) * 2.55 + env(safe-area-inset-bottom, 0px)); }
+   .veh-btn-alt { bottom: calc(var(--s) * 10.6 + env(safe-area-inset-bottom, 0px)); }
+   .veh-hud, #vehHud { bottom: calc(var(--s) * 4.4 + env(safe-area-inset-bottom, 0px)); }
+   #heliCtrls { bottom: calc(var(--s) * 11.4 + env(safe-area-inset-bottom, 0px)); }
+ }
 
 </style>
  <script type="importmap">
@@ -2768,23 +2125,10 @@ body.hud-editing #vehBtn {
  <video id="introVideo" src="gtafirstscreen.MOV" autoplay playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback"></video>
  </div>
  <!-- Onscreen HUD Drag-and-Drop Editor Bar -->
- <div id="safeAreaGuide">Right Safe Area (Netlify Badge)</div>
  <div id="hudEditBar">
-   <span id="hebSelName" class="heb-sel">Tap Control</span>
-   <div class="heb-group">
-     <span>Zoom</span>
-     <input id="hebZoom" type="range" min="60" max="150" step="5" value="100" />
-     <span id="hebZoomVal" class="heb-val">100%</span>
-   </div>
-   <div class="heb-group">
-     <span>Opacity</span>
-     <input id="hebOpacity" type="range" min="30" max="100" step="5" value="100" />
-     <span id="hebOpacityVal" class="heb-val">100%</span>
-   </div>
-   <button id="hudResetOneBtn" class="gta-sbtn" type="button">Reset One</button>
-   <button id="hudResetBtn" class="gta-sbtn danger" type="button">Reset All</button>
-   <button id="hudCancelBtn" class="gta-sbtn" type="button">Cancel</button>
-   <button id="hudSaveBtn" class="gta-sbtn primary" type="button">Save</button>
+ <span>Drag controls to move them</span>
+ <button id="hudResetBtn" class="gta-sbtn danger" type="button">Reset</button>
+ <button id="hudSaveBtn" class="gta-sbtn primary" type="button">Save Layout</button>
  </div>
  <div id="loader">
  <div class="spinner"></div>
@@ -2796,15 +2140,15 @@ body.hud-editing #vehBtn {
  <div class="status-pill" aria-hidden="true" style="display:none !important;">
  <span id="st-time">--:--</span><span id="st-season">--</span><span id="st-weather">--</span><span id="st-temp">--</span><span id="st-tide">--</span>
  </div>
- <div id="gtaProfileCard" data-hud-drag="1" data-hud-label="Status Pill" aria-live="polite">
+ <div id="gtaProfileCard" aria-live="polite">
  <div class="gpc-row1"><span id="gtaProfileName">FRANKLIN</span><span id="gtaProfileMode">FREE MODE</span></div>
  <div id="gtaProfileLine2">$2,450 • 10:00 AM</div>
  </div>
- <button id="charBtn" class="char-btn char-franklin" data-hud-drag="1" data-hud-label="Avatar" type="button" aria-label="Switch Character" title="Switch Character (C)"><img id="charBtnImg" src="franklin_avatar.png" alt="Franklin" onerror="this.closest('#charBtn').classList.add('img-failed');" /><span id="charBtnFallback">F</span><span class="char-mini-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="3" stroke="#f8fafc" stroke-width="2.2"/><circle cx="8.5" cy="12" r="1.5" fill="#f8fafc"/><circle cx="15.5" cy="12" r="1.5" fill="#f8fafc"/></svg></span></button>
- <button id="pauseBtn" type="button" aria-label="Pause Menu" title="Pause & Settings (Esc)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+ <button id="charBtn" class="char-btn char-franklin" type="button" aria-label="Switch Character" title="Switch Character (C)"><img id="charBtnImg" src="franklin_avatar.png" alt="F" onerror="this.style.display='none';this.parentNode.textContent='F';" /></button>
+ <button id="pauseBtn" type="button" aria-label="Settings & Pause Menu" title="Settings & Pause (Esc)"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.05 7.05 0 0 0-1.63-.94l-.36-2.54a.49.49 0 0 0-.49-.41h-3.84a.49.49 0 0 0-.49.41l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.25.41.49.41h3.84c.24 0 .44-.17.49-.41l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
  <button id="soundBtn" class="sound-btn" type="button" aria-label="Toggle Sound"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg></button>
  <!-- Coastal Minimap (GTA V/VI Style) -->
- <div id="minimapWrap" data-hud-drag="1" data-hud-label="Minimap" aria-label="Coastal Minimap">
+ <div id="minimapWrap" aria-label="Coastal Minimap">
  <canvas id="minimap" width="276" height="204"></canvas>
  <div id="mapDistBadge">0 m</div>
  <div id="mapCashBadge">$0</div>
@@ -2864,7 +2208,7 @@ body.hud-editing #vehBtn {
  <button id="heliUpBtn" class="heli-btn" type="button">▲ UP</button>
  <button id="heliDnBtn" class="heli-btn" type="button">▼ DN</button>
  </div>
- <button id="vehBtn" class="veh-btn" data-hud-drag="1" data-hud-label="Enter" type="button">Enter</button>
+ <button id="vehBtn" class="veh-btn" type="button">ENTER</button>
  <div id="vehHud" class="veh-hud" aria-live="polite">
  <button id="brakeBtn" class="brake-btn" type="button">Brake</button>
  <div id="speedPill" class="speed-pill">
@@ -2882,16 +2226,15 @@ body.hud-editing #vehBtn {
  <button id="respawnBtn" class="respawn-btn" type="button">Respawn on Beach</button>
  </div>
  <!-- Left Multi-Touch Analog Joystick -->
- <div id="joyZone" data-hud-drag="1" data-hud-label="Joystick" aria-label="Movement Joystick">
- <svg class="joy-arc" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M 74 6 A 58 58 0 0 1 115 48" stroke="rgba(255,255,255,0.92)" stroke-width="2.2" stroke-linecap="round"/></svg>
+ <div id="joyZone" aria-label="Movement Joystick">
  <div id="joyRing"></div>
  <div id="joyKnob"></div>
  </div>
  <!-- Right Multi-Touch Rounded Action Buttons -->
- <div id="actions" data-hud-drag="1" data-hud-label="Actions">
- <button id="btnRun" class="actBtn run"><span>SPRINT</span><span class="sub">&amp; RUN</span></button>
- <button id="btnJump" class="actBtn jump"><span>JUMP</span></button>
- <button id="btnPunch" class="actBtn punch"><span>PUNCH</span></button>
+ <div id="actions">
+ <button id="btnRun" class="actBtn run" type="button"><span>SPRINT</span><span class="sub">/ RUN</span></button>
+ <button id="btnJump" class="actBtn jump" type="button"><span>JUMP</span></button>
+ <button id="btnPunch" class="actBtn punch" type="button"><span>PUNCH</span></button>
  </div>
  <div id="hint">Move: WASD / Joystick • Run: Shift • Jump: Space • Punch: F • Orbit: Drag • Zoom: Scroll</div>
  <!-- Interactive Full-Screen Coastal GPS Map -->
@@ -3472,7 +2815,7 @@ body.hud-editing #vehBtn {
  stTime.textContent = _gtaTimeStr;
  const _gpTime = document.getElementById('gtaProfileLine2');
  if (_gpTime) {
- const _cash = (typeof playerCash === 'number') ? playerCash : 0;
+ const _cash = (typeof mp !== 'undefined' && typeof mp.cash === 'number') ? mp.cash : (typeof cash === 'number' ? cash : 2450);
  const _rm = (typeof mp !== 'undefined' && mp.roomCode) ? ` • ROOM ${mp.roomCode}` : ` • ${_gtaTimeStr}`;
  _gpTime.textContent = `$${_cash.toLocaleString()}${_rm}`;
  }
@@ -4305,25 +3648,12 @@ body.hud-editing #vehBtn {
  if (actions[keepAnim]) playAnim(keepAnim, 0.0, 'loop', 1.0);
  else if (actions.idle) playAnim('idle', 0.0, 'loop', 1.0);
  if (mixer) mixer.update(0.0);
- function setCharBtnVisual(key, isLoading = false) {
-   if (!charBtn) return;
-   charBtn.classList.remove('char-franklin', 'char-trevor', 'char-michael', 'img-failed');
-   charBtn.classList.add('char-' + key);
-   charBtn.classList.toggle('trevor', key === 'trevor');
-   charBtn.classList.toggle('michael', key === 'michael');
-   charBtn.classList.toggle('loading', Boolean(isLoading));
-   const img = document.getElementById('charBtnImg');
-   const fb = document.getElementById('charBtnFallback');
-   if (fb) fb.textContent = isLoading ? '…' : (CHAR_SPECS[key]?.label || 'F');
-   if (img && !isLoading) {
-     const nextSrc = key + '_avatar.png';
-     if (!img.getAttribute('src') || !img.getAttribute('src').endsWith(nextSrc)) {
-       img.src = nextSrc;
-     }
-     img.style.display = 'block';
-   }
+ if (charBtn) {
+ charBtn.textContent = CHAR_SPECS[charKey].label;
+ charBtn.classList.toggle('trevor', charKey === 'trevor');
+ charBtn.classList.toggle('michael', charKey === 'michael');
+ charBtn.classList.remove('loading');
  }
- setCharBtnVisual(charKey, false);
  }
  async function swapCharacter() {
  if (typeof mp !== 'undefined' && mp.charLocked) { showToast('Character locked in Online room', 'red'); return; }
@@ -4335,12 +3665,18 @@ body.hud-editing #vehBtn {
  return;
  }
  charSwapBusy = true;
- setCharBtnVisual(activeCharKey, true);
+ if (charBtn) {
+ charBtn.classList.add('loading');
+ charBtn.textContent = '…';
+ }
  try {
  await loadCharacterSlot(nextKey);
  applyActiveCharacter(nextKey);
  } catch (err) {
- setCharBtnVisual(activeCharKey, false);
+ if (charBtn) {
+ charBtn.classList.remove('loading');
+ charBtn.textContent = CHAR_SPECS[activeCharKey].label;
+ }
  console.warn(`${CHAR_SPECS[nextKey].name} load failed: place ${CHAR_SPECS[nextKey].file} inside root folder/.`);
  } finally {
  charSwapBusy = false;
@@ -4368,13 +3704,19 @@ body.hud-editing #vehBtn {
  return;
  }
  charSwapBusy = true;
- setCharBtnVisual(activeCharKey, true);
+ if (charBtn) {
+ charBtn.classList.add('loading');
+ charBtn.textContent = '…';
+ }
  try {
  await loadCharacterSlot(targetKey);
  applyActiveCharacter(targetKey);
  showToast(`${CHAR_SPECS[targetKey].name} • ${CHAR_PERKS[targetKey].tag}`, '');
  } catch (err) {
- setCharBtnVisual(activeCharKey, false);
+ if (charBtn) {
+ charBtn.classList.remove('loading');
+ charBtn.textContent = CHAR_SPECS[activeCharKey].label;
+ }
  console.warn(`${CHAR_SPECS[targetKey].name} load failed: place ${CHAR_SPECS[targetKey].file} inside root folder/.`);
  showToast(`Missing ${CHAR_SPECS[targetKey].file}`, 'red');
  } finally {
@@ -6703,7 +6045,7 @@ body.hud-editing #vehBtn {
  race.leaveTimer = 0;
  race.veh = veh; // Strictly locked to this vehicle (or strictly on-foot if null)
  placeCheckpoint(data.points[0]);
- if (raceBtn) { raceBtn.textContent = 'END'; raceBtn.classList.add('end-mode'); raceBtn.classList.remove('hidden-btn'); }
+ if (raceBtn) { raceBtn.textContent = 'End Race'; raceBtn.classList.add('end-mode'); raceBtn.classList.remove('hidden-btn'); }
  if (raceHud) raceHud.classList.add('visible');
  if (rhTime) rhTime.classList.remove('urgent');
  if (leaveVehWarn) leaveVehWarn.classList.remove('visible');
@@ -8265,9 +7607,8 @@ body.hud-editing #vehBtn {
  joyScale: 100,
  mmScale: 95,
  mmIdleOpacity: 72,
- showStatus: true,
+ showStatus: false,
  showHints: false,
- soundEnabled: true,
  showLabels: true,
  };
  }
@@ -8308,13 +7649,8 @@ body.hud-editing #vehBtn {
  }
  } catch (_) {}
  // Audio master volume
- document.body.classList.toggle('show-hints', Boolean(userSettings.showHints));
- if (audioSys) {
-   audioSys.muted = !userSettings.soundEnabled;
-   if (audioSys.master && audioSys.ctx) {
-     audioSys.master.gain.setTargetAtTime(audioSys.muted ? 0 : (userSettings.masterVol / 100) * 0.95, audioSys.ctx.currentTime, 0.04);
-   }
-   if (audioSys.muted) Object.values(audioSys.htmlAudio || {}).forEach((a) => { try { a.pause(); } catch (_) {} });
+ if (audioSys && audioSys.master && !audioSys.muted) {
+ audioSys.master.gain.value = (userSettings.masterVol / 100) * 0.95;
  }
  }
  // Minimap idle fade logic (brightens while moving/driving, softly dims when standing still)
@@ -8340,7 +7676,7 @@ body.hud-editing #vehBtn {
  px: player.position.x, py: player.position.y, pz: player.position.z,
  yaw: player.rotation.y,
  hp: health, armor, stamina, oxygen,
- cash: typeof playerCash === 'number' ? playerCash : 0,
+ cash: typeof cash !== 'undefined' ? cash : 0,
  vehicles: vehicles.map((v) => ({
  x: v.group.position.x, y: v.group.position.y, z: v.group.position.z,
  ry: v.group.rotation.y, dead: Boolean(v.engineDead), sunk: Boolean(v.sunk),
@@ -8365,7 +7701,7 @@ body.hud-editing #vehBtn {
  player.position.set(d.px, d.py, d.pz);
  player.rotation.set(0, d.yaw || 0, 0);
  health = d.hp ?? 100; armor = d.armor ?? 100; stamina = d.stamina ?? 100; oxygen = d.oxygen ?? 100;
- if (typeof d.cash === 'number') { playerCash = d.cash; try { localStorage.setItem('gtav_coastal_cash', String(playerCash)); } catch (_) {} if (mapCashBadge) mapCashBadge.textContent = `$${playerCash.toLocaleString()}`; }
+ if (typeof cash !== 'undefined' && typeof d.cash === 'number') cash = d.cash;
  if (Array.isArray(d.vehicles)) {
  d.vehicles.forEach((sv, idx) => {
  const v = vehicles[idx];
@@ -8463,7 +7799,25 @@ body.hud-editing #vehBtn {
  addStepperRow('GTA Color Grade', 'Choose Vice magenta sunset, Vibrant coastal sun, or Natural grading.', 'colorGrade', ['vibrant', 'vice', 'natural']);
  setDesc('Display & Graphics', 'Settings auto-match your device specs until you customize them. Saved automatically.');
  } else if (tab === 'audio') {
- addToggleRow('Sound Effects (SFX)', 'Mute or unmute all game audio cleanly from Settings.', 'soundEnabled');
+ (function() {
+ const sRow = document.createElement('div');
+ sRow.className = 'gta-row';
+ const sBtn = document.createElement('button');
+ sBtn.type = 'button';
+ const isOn = !audioSys.muted;
+ sBtn.className = 'gta-toggle' + (isOn ? ' on' : '');
+ sBtn.textContent = isOn ? 'ON' : 'MUTED';
+ sRow.innerHTML = '<span>Game Audio (Sound)</span>';
+ sRow.appendChild(sBtn);
+ sRow.addEventListener('click', () => {
+ const sb = document.getElementById('soundBtn');
+ if (sb) sb.click();
+ const nowOn = !audioSys.muted;
+ sBtn.classList.toggle('on', nowOn);
+ sBtn.textContent = nowOn ? 'ON' : 'MUTED';
+ });
+ gtaList.appendChild(sRow);
+ })();
  addSliderRow('Master Volume', 'Overall volume of all game audio.', 'masterVol', 0, 100, 5, '%');
  addSliderRow('Engine & Helicopter', 'Volume of ATVs, cars, Jet Skis, and helicopter rotors.', 'engineVol', 0, 100, 5, '%');
  addSliderRow('Ocean & Ambient', 'Coastal waves and shoreline wind volume.', 'oceanVol', 0, 100, 5, '%');
@@ -8602,178 +7956,78 @@ body.hud-editing #vehBtn {
  // Safety fallback if video file isn't uploaded yet
  setTimeout(() => { if (!cleaned && vid.readyState === 0) finishIntro(); }, 3800);
  })();
- // === PRO HUD LAYOUT EDITOR: DRAG, PINCH/SLIDER ZOOM, OPACITY & SAVE ===
- const HUD_LAYOUT_KEY = 'gtav_hud_layout_v2';
- const HUD_DRAG_IDS = ['joyZone', 'actions', 'minimapWrap', 'charBtn', 'gtaProfileCard', 'vehBtn'];
- let hudLayout = {};
- let hudBackup = null;
- let hudEditing = false;
- let selectedHudId = null;
-
- const hebSelName = document.getElementById('hebSelName');
- const hebZoom = document.getElementById('hebZoom');
- const hebZoomVal = document.getElementById('hebZoomVal');
- const hebOpacity = document.getElementById('hebOpacity');
- const hebOpacityVal = document.getElementById('hebOpacityVal');
-
- function applySingleHudTransform(id, cfg) {
-   const el = document.getElementById(id);
-   if (!el) return;
-   if (cfg && typeof cfg.x === 'number' && typeof cfg.y === 'number') {
-     el.style.left = cfg.x + 'px';
-     el.style.top = cfg.y + 'px';
-     el.style.right = 'auto';
-     el.style.bottom = 'auto';
-   } else {
-     el.style.left = '';
-     el.style.top = '';
-     el.style.right = '';
-     el.style.bottom = '';
-   }
-   const sc = cfg && typeof cfg.scale === 'number' ? cfg.scale : 1;
-   el.style.scale = sc !== 1 ? String(sc) : '';
-   el.style.transformOrigin = 'center center';
-   const op = cfg && typeof cfg.opacity === 'number' ? cfg.opacity : 1;
-   el.style.opacity = op !== 1 ? String(op) : '';
- }
-
+ // === DRAG-AND-DROP ONSCREEN HUD LAYOUT EDITOR (PERSISTS IN localStorage) ===
+ const HUD_LAYOUT_KEY = 'gtav_hud_layout_v1';
+ const HUD_DRAG_IDS = ['joyZone', 'actions', 'minimapWrap', 'charBtn'];
  function loadHudLayout() {
-   try { hudLayout = JSON.parse(localStorage.getItem(HUD_LAYOUT_KEY) || '{}') || {}; }
-   catch (_) { hudLayout = {}; }
-   for (const id of HUD_DRAG_IDS) applySingleHudTransform(id, hudLayout[id]);
+ try {
+ const saved = JSON.parse(localStorage.getItem(HUD_LAYOUT_KEY) || '{}');
+ for (const id of HUD_DRAG_IDS) {
+ const el = document.getElementById(id);
+ const pos = saved[id];
+ if (el && pos && typeof pos.x === 'number' && typeof pos.y === 'number') {
+ el.style.left = pos.x + 'px';
+ el.style.top = pos.y + 'px';
+ el.style.right = 'auto';
+ el.style.bottom = 'auto';
+ }
+ }
+ } catch (_) {}
  }
  loadHudLayout();
-
- function selectHudItem(id) {
-   selectedHudId = id;
-   for (const k of HUD_DRAG_IDS) {
-     document.getElementById(k)?.classList.toggle('hud-selected', k === id);
-   }
-   if (!id) {
-     if (hebSelName) hebSelName.textContent = 'Tap Control';
-     return;
-   }
-   const el = document.getElementById(id);
-   const cfg = hudLayout[id] || {};
-   if (hebSelName) hebSelName.textContent = el?.dataset?.hudLabel || id;
-   const zPct = Math.round((typeof cfg.scale === 'number' ? cfg.scale : 1) * 100);
-   const oPct = Math.round((typeof cfg.opacity === 'number' ? cfg.opacity : 1) * 100);
-   if (hebZoom) hebZoom.value = String(zPct);
-   if (hebZoomVal) hebZoomVal.textContent = zPct + '%';
-   if (hebOpacity) hebOpacity.value = String(oPct);
-   if (hebOpacityVal) hebOpacityVal.textContent = oPct + '%';
- }
-
+ let hudEditing = false;
  function enableHudEdit(on) {
-   hudEditing = on;
-   document.body.classList.toggle('hud-editing', on);
-   document.getElementById('hudEditBar')?.classList.toggle('visible', on);
-   if (on) {
-     hudBackup = JSON.parse(JSON.stringify(hudLayout));
-     selectHudItem('actions');
-     closePauseMenu();
-   } else {
-     selectHudItem(null);
-   }
+ hudEditing = on;
+ document.body.classList.toggle('hud-editing', on);
+ document.getElementById('hudEditBar')?.classList.toggle('visible', on);
+ if (on) closePauseMenu();
  }
-
- if (hebZoom) {
-   hebZoom.addEventListener('input', () => {
-     if (!selectedHudId) return;
-     const val = Math.max(60, Math.min(150, Number(hebZoom.value)));
-     hudLayout[selectedHudId] = { ...(hudLayout[selectedHudId] || {}), scale: val / 100 };
-     applySingleHudTransform(selectedHudId, hudLayout[selectedHudId]);
-     if (hebZoomVal) hebZoomVal.textContent = val + '%';
-   });
- }
- if (hebOpacity) {
-   hebOpacity.addEventListener('input', () => {
-     if (!selectedHudId) return;
-     const val = Math.max(30, Math.min(100, Number(hebOpacity.value)));
-     hudLayout[selectedHudId] = { ...(hudLayout[selectedHudId] || {}), opacity: val / 100 };
-     applySingleHudTransform(selectedHudId, hudLayout[selectedHudId]);
-     if (hebOpacityVal) hebOpacityVal.textContent = val + '%';
-   });
- }
-
- // Drag + 2-finger pinch-to-zoom on every editable HUD element
  for (const id of HUD_DRAG_IDS) {
-   const el = document.getElementById(id);
-   if (!el) continue;
-   const pointers = new Map();
-   let startRect = null, dragOffX = 0, dragOffY = 0;
-   let pinchStartDist = 0, pinchStartScale = 1;
-
-   el.addEventListener('pointerdown', (e) => {
-     if (!hudEditing) return;
-     e.preventDefault(); e.stopPropagation();
-     selectHudItem(id);
-     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-     el.setPointerCapture?.(e.pointerId);
-     startRect = el.getBoundingClientRect();
-     if (pointers.size === 1) {
-       dragOffX = e.clientX - startRect.left;
-       dragOffY = e.clientY - startRect.top;
-     } else if (pointers.size === 2) {
-       const pts = Array.from(pointers.values());
-       pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
-       pinchStartScale = (hudLayout[id] && typeof hudLayout[id].scale === 'number') ? hudLayout[id].scale : 1;
-     }
-   });
-
-   el.addEventListener('pointermove', (e) => {
-     if (!hudEditing || !pointers.has(e.pointerId)) return;
-     e.preventDefault(); e.stopPropagation();
-     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-     if (pointers.size === 1) {
-       const x = Math.round(Math.max(2, Math.min(window.innerWidth - 40, e.clientX - dragOffX)));
-       const y = Math.round(Math.max(2, Math.min(window.innerHeight - 40, e.clientY - dragOffY)));
-       hudLayout[id] = { ...(hudLayout[id] || {}), x, y };
-       applySingleHudTransform(id, hudLayout[id]);
-     } else if (pointers.size === 2) {
-       const pts = Array.from(pointers.values());
-       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
-       const nextScale = Math.max(0.6, Math.min(1.5, Math.round((pinchStartScale * (dist / pinchStartDist)) * 20) / 20));
-       hudLayout[id] = { ...(hudLayout[id] || {}), scale: nextScale };
-       applySingleHudTransform(id, hudLayout[id]);
-       if (hebZoom) hebZoom.value = String(Math.round(nextScale * 100));
-       if (hebZoomVal) hebZoomVal.textContent = Math.round(nextScale * 100) + '%';
-     }
-   });
-
-   const endPtr = (e) => { pointers.delete(e.pointerId); };
-   el.addEventListener('pointerup', endPtr);
-   el.addEventListener('pointercancel', endPtr);
+ const el = document.getElementById(id);
+ if (!el) continue;
+ let dragOffX = 0, dragOffY = 0, dragging = false;
+ el.addEventListener('pointerdown', (e) => {
+ if (!hudEditing) return;
+ e.preventDefault(); e.stopPropagation();
+ dragging = true;
+ const r = el.getBoundingClientRect();
+ dragOffX = e.clientX - r.left;
+ dragOffY = e.clientY - r.top;
+ el.setPointerCapture?.(e.pointerId);
+ });
+ el.addEventListener('pointermove', (e) => {
+ if (!hudEditing || !dragging) return;
+ e.preventDefault();
+ const x = Math.max(4, Math.min(window.innerWidth - 48, e.clientX - dragOffX));
+ const y = Math.max(4, Math.min(window.innerHeight - 48, e.clientY - dragOffY));
+ el.style.left = x + 'px'; el.style.top = y + 'px';
+ el.style.right = 'auto'; el.style.bottom = 'auto';
+ });
+ el.addEventListener('pointerup', () => { dragging = false; });
+ el.addEventListener('pointercancel', () => { dragging = false; });
  }
-
  document.getElementById('gtaEditHudBtn')?.addEventListener('click', () => enableHudEdit(true));
  document.getElementById('hudSaveBtn')?.addEventListener('click', () => {
-   try { localStorage.setItem(HUD_LAYOUT_KEY, JSON.stringify(hudLayout)); } catch (_) {}
-   enableHudEdit(false);
-   showToast('HUD layout saved!', 'gold');
- });
- document.getElementById('hudCancelBtn')?.addEventListener('click', () => {
-   if (hudBackup) {
-     hudLayout = hudBackup;
-     for (const id of HUD_DRAG_IDS) applySingleHudTransform(id, hudLayout[id]);
-   }
-   enableHudEdit(false);
- });
- document.getElementById('hudResetOneBtn')?.addEventListener('click', () => {
-   if (!selectedHudId) return;
-   delete hudLayout[selectedHudId];
-   applySingleHudTransform(selectedHudId, null);
-   selectHudItem(selectedHudId);
-   showToast('Control reset', '');
+ const out = {};
+ for (const id of HUD_DRAG_IDS) {
+ const el = document.getElementById(id);
+ if (!el) continue;
+ const r = el.getBoundingClientRect();
+ out[id] = { x: Math.round(r.left), y: Math.round(r.top) };
+ }
+ try { localStorage.setItem(HUD_LAYOUT_KEY, JSON.stringify(out)); } catch (_) {}
+ enableHudEdit(false);
+ showToast('HUD layout saved!', 'gold');
  });
  document.getElementById('hudResetBtn')?.addEventListener('click', () => {
-   hudLayout = {};
-   try { localStorage.removeItem(HUD_LAYOUT_KEY); } catch (_) {}
-   for (const id of HUD_DRAG_IDS) applySingleHudTransform(id, null);
-   enableHudEdit(false);
-   showToast('All HUD controls reset', '');
+ try { localStorage.removeItem(HUD_LAYOUT_KEY); } catch (_) {}
+ for (const id of HUD_DRAG_IDS) {
+ const el = document.getElementById(id);
+ if (el) { el.style.left = ''; el.style.top = ''; el.style.right = ''; el.style.bottom = ''; }
+ }
+ enableHudEdit(false);
+ showToast('HUD layout reset', '');
  });
-
  // Wire left category column & profile pic inside GTA V Pause Menu
  document.querySelectorAll('.gta-cat-item').forEach((btn) => {
  btn.addEventListener('click', () => {
@@ -8807,7 +8061,7 @@ body.hud-editing #vehBtn {
  ['Armor', `${Math.round(armor)} / 100`],
  ['Stamina', `${Math.round(stamina)} / 100`],
  ['Oxygen', `${Math.round(oxygen)} / 100`],
- ['Cash', `$${(typeof playerCash === 'number' ? playerCash : 0).toLocaleString()}`],
+ ['Cash', `$${typeof cash !== 'undefined' ? cash : 0}`],
  ['Mode', (mp && mp.connected) ? `Online (${mp.roomId})` : 'Free Mode'],
  ];
  for (const [k, v] of rows) {
