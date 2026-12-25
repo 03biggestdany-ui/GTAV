@@ -2277,6 +2277,78 @@
       align-self: flex-end !important;
     }
 
+  
+    /* === EXACT REFERENCE HUD, GTA PROFILE CARD, MINIMAP & NETLIFY CLEARANCE === */
+    .status-pill { display: none !important; }
+    #gtaProfileCard {
+      position: fixed !important;
+      top: max(12px, env(safe-area-inset-top)) !important;
+      left: max(76px, calc(env(safe-area-inset-left) + 70px)) !important;
+      z-index: 25 !important;
+      padding: 7px 14px !important;
+      min-width: 178px !important;
+      border-radius: 10px !important;
+      border: 1px solid rgba(255, 255, 255, 0.24) !important;
+      background: rgba(10, 14, 20, 0.80) !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+      color: #f8fafc !important;
+      line-height: 1.25 !important;
+      pointer-events: none !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+    }
+    #gtaProfileCard .gpc-row1 {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.06em !important;
+      text-transform: uppercase !important;
+    }
+    #gtaProfileName { color: #78e29e; font-weight: 900; }
+    #gtaProfileMode { color: rgba(215, 225, 235, 0.85); font-size: 10px; font-weight: 700; }
+    #gtaProfileLine2 {
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      color: #f5f5f5 !important;
+      margin-top: 2px !important;
+      letter-spacing: 0.02em !important;
+    }
+    /* FIX: kill stretched vertical minimap by clearing top & height! */
+    #minimapWrap {
+      top: auto !important;
+      height: auto !important;
+      max-height: 162px !important;
+      bottom: max(42px, calc(env(safe-area-inset-bottom) + 34px)) !important;
+      left: max(14px, env(safe-area-inset-left)) !important;
+      width: 176px !important;
+      border-radius: 5px !important;
+      border: 2px solid rgba(255, 255, 255, 0.85) !important;
+      background: rgba(16, 22, 26, 0.90) !important;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5) !important;
+    }
+    #minimap {
+      display: block !important;
+      width: 100% !important;
+      height: 116px !important;
+    }
+    /* Lift vehicle HUD (BRAKE + speedometer) cleanly above bottom-right Netlify badge */
+    .veh-hud, #vehHud {
+      bottom: max(60px, calc(env(safe-area-inset-bottom) + 52px)) !important;
+      right: max(18px, env(safe-area-inset-right)) !important;
+    }
+    /* Match compact top-right dark rounded square icon buttons from reference */
+    #mpBtn, #raceBtn, #pauseBtn {
+      border-radius: 10px !important;
+      background: rgba(12, 16, 22, 0.82) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+    }
+    #mpBtn { color: #38bdf8 !important; }
+    #raceBtn { color: #facc15 !important; }
+    #pauseBtn { color: #ffffff !important; }
+
   </style>
 
   <script type="importmap">
@@ -2313,16 +2385,12 @@
   </div>
 
   <!-- Live Automatic World Status -->
-  <div class="status-pill" aria-live="polite">
-    <span class="status-time" id="st-time">--:--</span>
-    <span class="status-sep">&bull;</span>
-    <span id="st-season">--</span>
-    <span class="status-sep">&bull;</span>
-    <span id="st-weather">--</span>
-    <span class="status-sep">&bull;</span>
-    <span id="st-temp">--°C</span>
-    <span class="status-sep">&bull;</span>
-    <span id="st-tide">--</span>
+  <div class="status-pill" aria-hidden="true" style="display:none !important;">
+    <span id="st-time">--:--</span><span id="st-season">--</span><span id="st-weather">--</span><span id="st-temp">--</span><span id="st-tide">--</span>
+  </div>
+  <div id="gtaProfileCard" aria-live="polite">
+    <div class="gpc-row1"><span id="gtaProfileName">FRANKLIN</span><span id="gtaProfileMode">FREE MODE</span></div>
+    <div id="gtaProfileLine2">$2,450  •  10:00 AM</div>
   </div>
   <button id="charBtn" class="char-btn char-franklin" type="button" aria-label="Switch Character" title="Switch Character (C)"><img id="charBtnImg" src="franklin_avatar.png" alt="F" onerror="this.style.display='none';this.parentNode.textContent='F';" /></button>
   <button id="pauseBtn" type="button" aria-label="Pause Menu" title="Pause & Settings (Esc)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -2770,8 +2838,8 @@
     const soy0 = new Date(now0.getFullYear(), 0, 1);
 
     const sim = {
-      hourOfDay: now0.getHours() + now0.getMinutes() / 60 + now0.getSeconds() / 3600,
-      dayOfYear: Math.floor((now0 - soy0) / 86400000) + 1,
+      hourOfDay: 10.0, // GTA V bright coastal morning start (no midnight winter!)
+      dayOfYear: 195,  // Sunny Los Santos coastal summer (no snow!)
       weatherTimer: 0,
       nextWeatherSwitch: 42 + Math.random() * 28,
       currentAutoWeather: 'clear',
@@ -3063,7 +3131,25 @@
       if (uniforms.uTime.value - lastStatusUpdate >= 1.0 || lastStatusUpdate < 0) {
         lastStatusUpdate = uniforms.uTime.value;
         const tideLabel = tideNorm > 0.72 ? 'High Tide' : (tideNorm < -0.72 ? 'Low Tide' : (Math.cos(tidePhase) >= 0 ? 'Rising Tide' : 'Falling Tide'));
-        stTime.textContent = formatHour(sim.hourOfDay);
+        // Authentic GTA V time pace: 2s real time = 1 in-game minute
+        sim.hourOfDay = (sim.hourOfDay + (1 / 120)) % 24;
+        const _gtaTimeStr = formatHour(sim.hourOfDay);
+        stTime.textContent = _gtaTimeStr;
+        const _gpTime = document.getElementById('gtaProfileLine2');
+        if (_gpTime) {
+          const _cash = (typeof mp !== 'undefined' && typeof mp.cash === 'number') ? mp.cash : (typeof cash === 'number' ? cash : 2450);
+          const _rm = (typeof mp !== 'undefined' && mp.roomCode) ? `  •  ROOM ${mp.roomCode}` : `  •  ${_gtaTimeStr}`;
+          _gpTime.textContent = `$${_cash.toLocaleString()}${_rm}`;
+        }
+        const _gpChar = document.getElementById('gtaProfileName');
+        const _gpMode = document.getElementById('gtaProfileMode');
+        if (_gpChar && typeof activeCharKey === 'string') {
+          _gpChar.textContent = activeCharKey.toUpperCase();
+          _gpChar.style.color = activeCharKey === 'trevor' ? '#f59e0b' : (activeCharKey === 'michael' ? '#60a5fa' : '#78e29e');
+        }
+        if (_gpMode) {
+          _gpMode.textContent = (typeof mp !== 'undefined' && mp.connected) ? `ONLINE ${mp.playerCount || 1}/5` : 'FREE MODE';
+        }
         stSeason.textContent = env.seasonName;
         stWeather.textContent = env.weatherName;
         stTemp.textContent = `${Math.round(env.tempC)}°C`;
